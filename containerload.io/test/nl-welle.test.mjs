@@ -107,3 +107,29 @@ test("die NL-Uebersicht verlinkt alle vier Seiten, die Seiten den Rueckweg", () 
   for (const [, , nl] of CLUSTER)
     assert.ok(lese(`nl/gids/${nl}.html`).includes('href="/nl/gids/"'), `${nl}: Rueckweg zur Uebersicht fehlt`);
 });
+
+test("cbm-container: die nutzbaren Spannen sind 70–85 % des Volumens -- und der Titel verraet die Antwort nicht", () => {
+  // Search Console 28 Tage bis 26.11.26: Position 7,9, 160 Impressionen, 0 Klicks -- der Titel
+  // nannte "33 tot 86 m³", und Google zeigt die Zahl ohnehin selbst. Dieselbe Umstellung wie bei
+  // der deutschen und englischen Volumen-Seite (20.11.26, test/wissen-vertiefung).
+  const s = lese("nl/gids/cbm-container.html");
+  const vol = (p) => PRESETS[p].l * PRESETS[p].w * PRESETS[p].h / 1e6;
+  const spanne = (p) => `${Math.round(vol(p) * 0.7)}–${Math.round(vol(p) * 0.85)}`;
+  assert.ok(/70–85/.test(s) && /70 tot 85 procent/.test(s), "die Faustregel 70–85 % steht nicht auf der Seite");
+  assert.ok(!/80 tot 85 procent/.test(s), "die alte Faustregel (80 tot 85) steht noch da");
+  const kopf = /<thead><tr>(.*?)<\/tr><\/thead>/.exec(s)[1];
+  assert.deepStrictEqual([...kopf.matchAll(/<th>([^<]+)<\/th>/g)].map((m) => m[1]), ["Container", "Volume", "Vaak bruikbaar", "Binnenmaat L × B × H"], "die Spalte 'Vaak bruikbaar' steht nicht direkt neben dem Volumen");
+  for (const [label, p] of [["20′ Standard", "20' GP"], ["40′ Standard", "40' GP"], ["40′ High Cube", "40' HC"], ["45′ High Cube", "45' HC"]]) {
+    const P = PRESETS[p], m3 = vol(p).toFixed(1).replace(".", ",");
+    assert.ok(s.includes(`<tr><td>${label}</td><td class="num">${m3} m³</td><td class="num">${spanne(p)} m³</td><td class="num">${P.l} × ${P.w} × ${P.h} cm</td></tr>`), `${label}: Zeile mit ${m3} / ${spanne(p)} m³`);
+  }
+  for (const p of ["20' GP", "40' GP"]) {
+    const n = s.split(spanne(p)).length - 1;
+    assert.ok(n >= 7, `${spanne(p)} steht nur ${n}× auf der Seite (Tabelle, Antwort, 3× Beschreibung, 2× FAQ-Schema)`);
+  }
+  const titel = /<title>([^<]+)<\/title>/.exec(s)[1];
+  assert.ok(!/33\s*(tot|m³)|86\s*m³|68\s*m³/.test(titel), `der Titel nennt wieder die ganze Antwort (${titel})`);
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(s)[1]);
+  assert.strictEqual(ld.mainEntity[0].name, "Hoeveel kuub is er echt bruikbaar in een container?");
+  assert.strictEqual(ld.mainEntity.length, 3);
+});

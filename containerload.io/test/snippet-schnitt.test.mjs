@@ -45,6 +45,9 @@ const SEITEN = [
   { f: "nl/gids/europallets-20ft-container.html", zahl: true },
   { f: "nl/gids/europallets-40ft-container.html", zahl: true },
   { f: "nl/gids/cbm-container.html", zahl: true },
+  // Strassengewicht (29.11.26): Titel waren 84, Beschreibungen 221/233 Zeichen lang.
+  { f: "ratgeber/container-gewicht-strasse.html", zahl: true },
+  { f: "en/guide/container-road-weight-limits.html", zahl: true },
   { f: "nl/gids/container-afmetingen.html", zahl: true },
   // November 2026: die zwei meistgesehenen Seiten (Zuladung 2.187, Volumen 1.242 Impressionen
   // in 28 Tagen, Klickrate unter 1 %) -- gesucht wird "Container Gewicht" / "was wiegt ein 40 Fuss".
