@@ -655,6 +655,22 @@
     <changefreq>monthly</changefreq><priority>0.7</priority>
   </url>
   <url>
+    <loc>https://containerload.io/ratgeber/ki-assistent-anschluss</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://containerload.io/ratgeber/ki-assistent-anschluss"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://containerload.io/en/guide/ai-assistant-connector"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://containerload.io/ratgeber/ki-assistent-anschluss"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://containerload.io/en/guide/ai-assistant-connector</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://containerload.io/ratgeber/ki-assistent-anschluss"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://containerload.io/en/guide/ai-assistant-connector"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://containerload.io/ratgeber/ki-assistent-anschluss"/>
+    <changefreq>monthly</changefreq><priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://containerload.io/ratgeber/stauplan-container</loc>
     <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://containerload.io/ratgeber/stauplan-container"/>

@@ -70,6 +70,8 @@ ContainerLoad is also an MCP server (Model Context Protocol) for assistants with
 - One tool, plan_load: the cargo as text in (plus optional container, mode, vehicle, unit, language), the same answer as /api/plan out, including plan_url.
 - Protocol versions: 2026-07-28 (server/discover) and the earlier ones that start with initialize.
 
+Setup guide for people (Claude, ChatGPT): https://containerload.io/en/guide/ai-assistant-connector (German: https://containerload.io/ratgeber/ki-assistent-anschluss)
+
 ## Reference pages
 
 The figures on these pages come from the same packing algorithm the calculator uses.
