@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Use ContainerLoad in Claude and ChatGPT: setup guide</title>
+<meta name="description" content="ContainerLoad as a tool inside your AI assistant: add one address, and Claude or ChatGPT calculate container and truck loads with the 3D packing engine." />
+<link rel="canonical" href="https://containerload.io/en/guide/ai-assistant-connector" />
+<link rel="alternate" hreflang="de" href="https://containerload.io/ratgeber/ki-assistent-anschluss" />
+<link rel="alternate" hreflang="en" href="https://containerload.io/en/guide/ai-assistant-connector" />
+<link rel="alternate" hreflang="x-default" href="https://containerload.io/ratgeber/ki-assistent-anschluss" />
+<meta name="robots" content="index,follow" />
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:title" content="Use ContainerLoad in Claude and ChatGPT: setup guide" />
+<meta property="og:description" content="ContainerLoad as a tool inside your AI assistant: add one address, and Claude or ChatGPT calculate container and truck loads with the 3D packing engine." />
+<meta property="og:url" content="https://containerload.io/en/guide/ai-assistant-connector" />
+<meta property="og:site_name" content="ContainerLoad" />
+<meta property="og:image" content="https://containerload.io/og-en.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Use ContainerLoad in Claude and ChatGPT: setup guide" />
+<meta name="twitter:description" content="ContainerLoad as a tool inside your AI assistant: add one address, and Claude or ChatGPT calculate container and truck loads with the 3D packing engine." />
+<meta name="twitter:image" content="https://containerload.io/og-en.png" />
+<meta name="theme-color" content="#0E1116" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" /></noscript>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="stylesheet" href="/ratgeber/wissen.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I use ContainerLoad in Claude or ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"Add the address https://containerload.io/mcp to your assistant as a connector, without an account or a key. The assistant then calculates container and truck loads with the ContainerLoad packing engine and gives you the link to the 3D plan."}},{"@type":"Question","name":"What does the connector cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. It needs no account and no key; each call is limited to 60 positions and 1,000 pieces, and there is a daily limit for all calls together."}},{"@type":"Question","name":"What is transmitted?","acceptedAnswer":{"@type":"Answer","text":"The cargo text is sent to the ContainerLoad server and calculated there, but not stored. Only one number per day is counted, without IP address and without content."}}]}</script>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/en/"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,3.4 19.6,7.8 12,12.2 4.4,7.8" fill="#0A2B46" /><polygon points="4.4,7.8 12,12.2 12,20.6 4.4,16.2" fill="#165780" /><polygon points="19.6,7.8 12,12.2 12,20.6 19.6,16.2" fill="#0F3C60" /></svg></span><span class="brand-name">Container<span class="brand-load">Load</span></span></a>
+    <div class="lang" role="group" aria-label="Language"><a href="/ratgeber/ki-assistent-anschluss" hreflang="de" title="Deutsch">DE</a><a class="on" href="/en/guide/ai-assistant-connector" hreflang="en" title="English">EN</a></div>
+    <a class="btn btn-primary" href="/app?lang=en">Open 3D calculator</a>
+  </div>
+</header>
+<main>
+<article class="wrap">
+    <div class="eyebrow">Container Guide · For AI assistants</div>
+    <h1>ContainerLoad inside your AI assistant: calculated loads instead of guesses</h1>
+    <div class="answer"><p class="lead" style="margin:0">Add the address <b>containerload.io/mcp</b> to your assistant once as a connector. From then on it calculates container and truck loads with the <b>ContainerLoad packing engine</b> and gives you the link to the finished 3D plan — no account, no key.</p></div>
+
+    <h2>Why it helps</h2>
+    <p>A language model cannot pack pallets reliably: it estimates, and with 34 pallets it is quickly off. With the connector it calls our calculator instead — the same engine that draws the 3D view in the browser. <b>The assistant writes, the packing engine calculates.</b></p>
+
+    <h2>The address</h2>
+    <div class="formula" data-mcp="adresse">https://containerload.io/mcp</div>
+    <p>There is nothing else to enter: no sign-in, no key. The connector brings one tool, <code>plan_load</code> (the standard behind it is called MCP, “Model Context Protocol”).</p>
+
+    <h2>Set it up in Claude</h2>
+    <ol>
+      <li>In Claude, open “Customize”, then “Connectors”.</li>
+      <li>Choose “Add custom connector”.</li>
+      <li>Enter the address <code>https://containerload.io/mcp</code> and confirm with “Add”.</li>
+    </ol>
+    <p>That is how Anthropic's instructions describe it (as of November 2026); the menus may be named differently depending on app and version. On a Team or Enterprise plan, an owner adds the connector for the organisation. <b>We have tried the connector with Claude.</b></p>
+
+    <h2>Set it up in ChatGPT</h2>
+    <ol>
+      <li>In the settings, under “Apps”, open “Advanced settings” and turn on “Developer mode”.</li>
+      <li>Use “Create” to add a connector: address <code>https://containerload.io/mcp</code>, a name such as “ContainerLoad”, authentication: none.</li>
+      <li>In the chat, switch the connector on from the plus menu.</li>
+    </ol>
+    <p>That is how OpenAI describes it (as of November 2026); developer mode is not available on every plan. <b>We have not yet tried the connector with ChatGPT ourselves.</b></p>
+
+    <h2>Try it</h2>
+    <p>Ask your assistant, for example:</p>
+    <div class="formula" data-mcp="frage">Do 34 pallets 120x80x110 cm at 800 kg each, not stackable, fit into a 40-foot high cube?</div>
+    <p>The calculator's answer: <b>No — the 34 pallets need 2 containers</b>, a 40′ HC with <b>23</b> and a 20′ GP with <b>11</b>. A single 40′ HC holds <b>25</b>; the plan spreads the weight across both (18,400 kg and 8,800 kg). <a href="/app?lang=en&q=34%20pallets%20120x80x110%20800kg%20not%20stackable&cont=40hc">See this plan in 3D →</a></p>
+
+    <h2>What the tool accepts</h2>
+    <div class="tabelle"><table><thead><tr><th>Argument</th><th>Meaning</th><th>Values</th></tr></thead><tbody>
+    <tr><td><code>cargo</code></td><td>The cargo as text, one position per line or separated by semicolons (required)</td><td><code>22 pallets 120x80x100 300kg not stackable; 6 boxes 60x40x40 12kg</code></td></tr>
+    <tr><td><code>container</code></td><td>The first container; more are added automatically</td><td><code>20gp</code>, <code>20hc</code>, <code>40gp</code>, <code>40hc</code>, <code>45hc</code>, <code>20ot</code>, <code>40ot</code>, <code>20fr</code>, <code>40fr</code>, <code>20rf</code>, <code>40rf</code></td></tr>
+    <tr><td><code>mode</code></td><td>Sea freight or truck</td><td><code>sea</code>, <code>road</code></td></tr>
+    <tr><td><code>vehicle</code></td><td>The vehicle in truck mode</td><td><code>sattel</code>, <code>wb</code>, <code>mw</code>, <code>75t</code>, <code>sprinter</code></td></tr>
+    <tr><td><code>unit</code></td><td>Unit shown in the 3D plan</td><td><code>cm</code>, <code>mm</code>, <code>in</code></td></tr>
+    <tr><td><code>language</code></td><td>Language of the 3D plan</td><td><code>de</code>, <code>en</code>, <code>es</code>, <code>fr</code>, <code>zh</code>, <code>nl</code>, <code>pt</code></td></tr>
+    </tbody></table></div>
+    <p>Each call is limited to <b>60 positions</b> and <b>1,000 pieces</b>; the link to the 3D plan calculates in the browser without that limit. How to write a position is described under <a href="/en/guide/load-plan-by-link">Pass a load by link</a> — that page also covers the interface <code>/api/plan</code> for your own programs.</p>
+
+    <h2>What is transmitted</h2>
+    <p>Unlike the calculator in the browser, <b>our server</b> does the calculation here: the cargo text is sent there and <b>not stored</b>. One number per day is counted, without IP address and without content. What your assistant does with the conversation is up to its provider. More in the <a href="/en/privacy">privacy policy</a> (section 2).</p>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="/app?lang=en&q=34%20pallets%20120x80x110%20800kg%20not%20stackable&cont=40hc">➜ See the example in the 3D calculator</a>
+      <a class="btn btn-ghost" href="/en/guide/">Container Guide</a>
+    </div>
+
+    <h2>Related pages</h2>
+    <div class="related"><a href="/en/guide/load-plan-by-link">Pass a load by link</a><a href="/en/guide/container-stowage-plan">Create a stowage plan</a><a href="/en/guide/pallet-calculator">Pallet calculator</a><a href="/en/">To the 3D calculator</a></div>
+
+    <div class="note"><b style="color:var(--dim)">No guarantee:</b> The result is a purely geometric estimate for booking preparation. It does not check load securing, axle loads or stability. Check in the answer how the cargo was read before you rely on the numbers.</div>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© ContainerLoad · Bremen, Germany</span>
+    <span><a href="/en/">Calculator</a> · <a href="/en/guide/">Container Guide</a> · <a href="/en/imprint">Imprint</a> · <a href="/en/privacy">Privacy</a></span>
+  </div>
+</footer>
+<script src="/puls.js" defer></script>
+</body>
+</html>
