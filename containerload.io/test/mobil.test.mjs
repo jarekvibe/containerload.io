@@ -165,3 +165,29 @@ test("zwei Finger zoomen die 3D-Ansicht auf dem Telefon", () => {
   assert.ok(s.includes('window.addEventListener("pointercancel", up);'),
     "ohne pointercancel bleibt nach einer Systemgeste ein Finger in der Zeiger-Karte haengen");
 });
+
+test("Sprungziele im Container-Wissen landen nicht unter der klebenden Kopfzeile", () => {
+  // Gefunden im Browser (29.11.26): ein Klick auf "#api" bzw. "#sizes" schob die Ueberschrift auf
+  // 0 px -- unter die Kopfzeile (72 px hoch, auf dem Telefon in zwei Reihen 108 px). Die Vorkehrung
+  // ist ein Abstand am Sprungziel; er muss groesser sein als die Kopfzeile.
+  const css = lies("ratgeber", "wissen.css");
+  assert.match(css, /header\.nav\{\s*position:sticky;top:0/, "die Kopfzeile klebt nicht mehr -- dann braucht es den Abstand nicht, und dieser Test gehoert angepasst");
+  const breit = /(?:^|\n)article \[id\]\{scroll-margin-top:(\d+)px\}/.exec(css);
+  // Der groessere Abstand steht im selben Block wie der Umbruch der Kopfzeile -- er folgt aus ihm.
+  const schmal = /@media\(max-width:560px\)\{[^@]*?\.nav-in\{[^}]*flex-wrap:\s*wrap[^@]*?article \[id\]\{scroll-margin-top:(\d+)px\}/.exec(css);
+  assert.ok(breit && +breit[1] >= 80, "wissen.css gibt Sprungzielen keinen Abstand ueber der Kopfzeile (72 px)");
+  assert.ok(schmal && +schmal[1] >= 116, "wissen.css gibt Sprungzielen auf dem Telefon keinen Abstand ueber der Kopfzeile (108 px)");
+  // Und jeder Sprunglink einer Wissensseite hat sein Ziel auf derselben Seite, innerhalb des Artikels.
+  let links = 0;
+  for (const ordner of [["ratgeber"], ["en", "guide"], ["es", "guia"], ["fr", "guide"], ["nl", "gids"], ["pt", "guia"]]) {
+    for (const f of fs.readdirSync(path.join(dir, "..", ...ordner)).filter((x) => x.endsWith(".html"))) {
+      const s = lies(...ordner, f);
+      const artikel = s.slice(s.indexOf("<article"), s.indexOf("</article>"));
+      for (const m of s.matchAll(/href="#([^"]+)"/g)) {
+        links++;
+        assert.ok(new RegExp(`\\sid="${m[1]}"`).test(artikel), `${ordner.join("/")}/${f}: der Sprunglink #${m[1]} hat kein Ziel im Artikel`);
+      }
+    }
+  }
+  assert.ok(links >= 4, "keine Sprunglinks gefunden -- der Test sucht an der falschen Stelle");
+});

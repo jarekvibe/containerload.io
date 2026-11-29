@@ -154,9 +154,11 @@ test("das Blatt ist ruhig: Markenzeichen ohne Grund, keine Flaechen, nur zwei Li
   for (const d of [dok(), dok({ sprache: "en", methode: 1, container: [cont({ ...M.vgmRechnen({ br: 24180 }, 1) })] })]) {
     for (const { strom } of seitenVon(M.vgmPdf(d))) {
       assert.ok(!/ re f/.test(strom), "gefuelltes Rechteck im Dokument -- das Markenzeichen steht frei, die Tabelle hat kein Band");
-      // Der Wuerfel: genau drei gefuellte Vielecke in den drei Flaechentoenen der Marke
+      // Die Marke (seit 29.11.26 ein Container): drei Flaechen (Dach, Laengsseite, Tuer), dann
+      // sechs Rippen und zwei Tuerstangen als schmale Flaechen -- sonst ist nichts gefuellt.
       const flaechen = [...strom.matchAll(/^([\d.]+ [\d.]+ [\d.]+) rg [^\n]* h f$/gm)].map((m) => m[1]);
-      assert.deepStrictEqual(flaechen, ["0.04 0.17 0.27", "0.09 0.34 0.5", "0.06 0.24 0.38"]);
+      const RIPPE = "0.14 0.46 0.86", STANGE = "0.49 0.69 0.94";
+      assert.deepStrictEqual(flaechen, ["0.61 0.8 1", "0.18 0.56 1", "0.1 0.37 0.75", ...Array(6).fill(RIPPE), STANGE, STANGE]);
       // Linien: Tinte (Tabelle, Unterschrift) und die Haarlinie -- sonst nichts
       const linien = new Set([...strom.matchAll(/([\d.]+ [\d.]+ [\d.]+) RG/g)].map((m) => m[1]));
       for (const l of linien) assert.ok(["0.06 0.08 0.11", "0.85 0.87 0.9"].includes(l), "fremde Linienfarbe " + l);

@@ -32,7 +32,7 @@ const oberflaeche = zeilen.filter((_, i) => istOberflaeche(i + 1)).join("\n");
 // Werte, die absichtlich ausserhalb der Reihe stehen, mit Grund.
 const AUSNAHMEN = new Set([
   "#0c1320", "#0b1119",                          // Strichfarben der Druckvorlage auf weissem Papier
-  "#0a2b46", "#165780", "#0f3c60",               // die drei Wuerfelflaechen der Marke
+  "#165780", "#0f3c60",                          // Stevies Containerfront (die Blautoene des alten Wuerfel-Logos)
   "#04121a",                                    // Text auf Akzentflaeche
   "#1a0f08",                                     // warmer Grund der Tuer-Warnung
   "#0f1c2e", "#0c1622", "#0e2438", "#15334e", "#0d1726", "#0b1f33", "#08111c", // 3D-Buehne
@@ -231,6 +231,11 @@ test("Symbole haben eine Linienstaerke und zwei Groessen", () => {
     .map((m) => m.match(/"(\d+)"/)[1]))];
   const falsch = groessen.filter((g) => !["16", "20"].includes(g));
   assert.deepStrictEqual(falsch, [], `Symbolgroessen ausserhalb 16/20: ${falsch.join(", ")}`);
+  // Die Marke im Kopf ist kein Symbol, sondern das Logo (seit 29.11.26 ein Container, 36 px):
+  // sie traegt die Klasse cl-marke (die Suche oben uebergeht sie deshalb), steht genau einmal da
+  // und hat keine Linien -- Rippen und Tuerstangen sind schmale Flaechen.
+  const marken = app.match(/createElement\("svg", \{ className: "cl-marke", width: "(\d+)"/g) || [];
+  assert.deepStrictEqual(marken, ['createElement("svg", { className: "cl-marke", width: "36"'], "die Marke im Kopf fehlt oder steht mehrfach da");
 });
 
 test("die Flaeche haelt einen Ton - kein Verlauf hinter der Oberflaeche", () => {

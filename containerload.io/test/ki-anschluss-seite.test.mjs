@@ -206,3 +206,36 @@ test("das Netz: Sitemap, beide Uebersichten, beide Link-Format-Seiten, llms.txt"
   const llms = lies("llms.txt");
   assert.ok(llms.includes(`${B}/${SEITEN.en}`) && llms.includes(`${B}/${SEITEN.de}`), "llms.txt nennt die Anleitung nicht");
 });
+
+test("die Startseite jeder Sprache fuehrt zur Anleitung -- und sagt, wenn die nur englisch ist", async () => {
+  // Jareks Ja vom 29.11.26. Die Zeile steht am Ende der Liste "Zum Nachschlagen" (.wlist ist eine
+  // Liste, kein Raster). Deutsch fuehrt auf die deutsche Seite, jede andere Sprache auf die englische;
+  // wo die Sprache der Startseite nicht Englisch ist, sagt die Zeile das.
+  const { SPRACHEN: REGISTER } = await import("../../netlify/functions/lib/rechenkern.mjs");
+  const zeile = (s) => /<a href="([^"]+)"><span><h3 data-i18n="rg8_h"[^>]*>([^<]+)<\/h3><p data-i18n="rg8_p"[^>]*>([^<]+)<\/p><\/span>/.exec(s);
+  const ENGLISCH = { es: /ingl[eé]s/, fr: /anglais/, zh: /英文/, nl: /Engels/, pt: /ingl[eê]s/ };
+  const laengen = {};
+  for (const k of REGISTER) {
+    const s = lies(k === "de" ? "index.html" : `${k}/index.html`);
+    const m = zeile(s);
+    assert.ok(m, `${k}: die Zeile zur Anleitung fehlt auf der Startseite`);
+    assert.strictEqual(m[1], k === "de" ? `/${SEITEN.de}` : `/${SEITEN.en}`, `${k}: Ziel der Zeile`);
+    assert.ok(/Claude/.test(m[2]) && /ChatGPT/.test(m[2]), `${k}: die Ueberschrift nennt Claude und ChatGPT nicht (${m[2]})`);
+    assert.ok(/3D/.test(m[3]), `${k}: die Beschreibung nennt den 3D-Rechner nicht`);
+    if (ENGLISCH[k]) assert.ok(ENGLISCH[k].test(m[3]), `${k}: die Zeile sagt nicht, dass die Anleitung englisch ist (${m[3]})`);
+    else assert.ok(k === "de" || k === "en", `${k}: neue Sprache -- hat sie eine eigene Anleitung, oder fehlt der Hinweis "auf Englisch"?`);
+    // Sie ist die letzte Zeile der Liste, und nicht laenger als die laengste Nachbarin -- sonst bricht
+    // sie als einzige auf zwei Zeilen um (im Browser gemessen bei 1280 px).
+    const liste = s.slice(s.indexOf('<div class="wlist'), s.indexOf('data-i18n="rg_all"'));
+    const texte = [...liste.matchAll(/<p data-i18n="(rg\d)_p"[^>]*>([^<]+)<\/p>/g)].map((x) => [x[1], x[2].replace(/&amp;/g, "&")]);
+    assert.strictEqual(texte.at(-1)[0], "rg8", `${k}: die Zeile steht nicht am Ende der Liste`);
+    assert.strictEqual(texte.length, 9, `${k}: neun Zeilen`);
+    const breite = (t) => [...t].reduce((n, c) => n + (/[　-鿿＀-￯]/.test(c) ? 2 : 1), 0);
+    const nachbarn = Math.max(...texte.slice(0, -1).map((x) => breite(x[1])));
+    assert.ok(breite(texte.at(-1)[1]) <= Math.max(nachbarn, 50), `${k}: die Beschreibung (${breite(texte.at(-1)[1])}) ist laenger als die laengste Nachbarin (${nachbarn}) und als 50 Zeichen`);
+    laengen[k] = breite(texte.at(-1)[1]);
+  }
+  // Im englischen Woerterbuch der deutschen Seite steht derselbe Text wie auf /en/.
+  const en = zeile(lies("en/index.html"));
+  assert.ok(lies("index.html").includes(`"rg8_h": ${JSON.stringify(en[2])}, "rg8_p": ${JSON.stringify(en[3])}`), "index.html: das englische Woerterbuch kennt rg8 nicht");
+});

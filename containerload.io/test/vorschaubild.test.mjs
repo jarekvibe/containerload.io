@@ -123,11 +123,17 @@ for (const [datei, wofuer] of KARTEN) {
         n++;
       }
     }
-    const top = [...H.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const gefunden = top.map(([k]) => k).sort();
-    const erwartet = [BG, ACCENT, ausApp("text"), ausApp("dim")].sort();
-    assert.deepStrictEqual(gefunden, erwartet,
-      `die haeufigsten Farben sind ${top.map(([k, c]) => k + " " + (c / n * 100).toFixed(1) + "%").join(", ")}`);
+    // Seit 29.11.26 steht oben links die Marke als Container (favicon.svg): ihr Dach ist eine
+    // eigene, helle Flaeche. Auf Karten mit wenig Text (Chinesisch) deckt sie mehr als die
+    // gedaempfte Schrift -- deshalb die fuenf haeufigsten, und jede muss ein Marken-Token oder
+    // eine Flaeche der Marke sein. Grund, Akzent und Schrift muessen darunter sein.
+    const marke = [...lies("favicon.svg").toString("utf8").matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toLowerCase());
+    const top = [...H.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const gefunden = top.map(([k]) => k);
+    const erlaubt = new Set([BG, ACCENT, ausApp("text"), ausApp("dim"), ...marke]);
+    const liste = top.map(([k, c]) => k + " " + (c / n * 100).toFixed(1) + "%").join(", ");
+    for (const k of gefunden) assert.ok(erlaubt.has(k), `fremde Farbe ${k} -- die haeufigsten Farben sind ${liste}`);
+    for (const k of [BG, ACCENT, ausApp("text")]) assert.ok(gefunden.includes(k), `${k} fehlt unter den haeufigsten Farben: ${liste}`);
     const anteil = (f) => (H.get(f) || 0) / n;
     assert.ok(anteil(BG) > 0.8, `der Grundton deckt nur ${(anteil(BG) * 100).toFixed(1)} % -- steht da ein Farbverlauf?`);
     assert.ok(anteil(ACCENT) > 0.01, `der Markenton deckt nur ${(anteil(ACCENT) * 100).toFixed(2)} %`);

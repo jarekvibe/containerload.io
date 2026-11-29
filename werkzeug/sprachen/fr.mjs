@@ -41,6 +41,8 @@ export default {
     rg5_p: '20′, 40′ et 45′ en un coup d’œil.',
     rg6_h: 'Calculer le CBM (fret maritime)',
     rg6_p: 'Formule, exemple et calculateur.',
+    rg8_h: 'À utiliser dans Claude et ChatGPT',
+    rg8_p: 'L’IA calcule avec le moteur 3D. Guide en anglais.',
     rg_all: 'Voir toutes les pages →',
     hero_h1: '<span class="hero-kicker">Calculateur de chargement 3D pour conteneurs et camions</span>11 palettes au lieu de 8<br><span style="color:var(--dim)">dans le même conteneur.</span>',
     hero_sub: 'Le calculateur gratuit de chargement de conteneurs en 3D pivote les palettes là où elles passent : un 20 pieds correspond ainsi aux tables des transitaires. Saisissez les dimensions, vérifiez en 3D, partagez par lien.',

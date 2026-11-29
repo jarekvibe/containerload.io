@@ -55,6 +55,10 @@ header.nav{
   backdrop-filter:blur(14px);
 }
 .nav-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+/* Sprungziele (#api, #sizes ...): die Kopfzeile klebt oben, ohne Abstand landet die Ueberschrift
+   darunter. Gemessen: Kopfzeile 72 px, auf dem Telefon (zwei Reihen) 108 px -- der groessere
+   Abstand steht unten bei den Regeln fuer schmale Schirme. */
+article [id]{scroll-margin-top:88px}
 /* Das Markenzeichen ist dasselbe wie auf der Startseite: isometrischer Wuerfel auf
    Akzentgrund, daneben der Schriftzug mit "Load" im Markenton. Der Abstand gehoert
    zwischen Zeichen und Schriftzug — deshalb ist der Schriftzug EIN Element. Stuenden
@@ -64,8 +68,9 @@ header.nav{
 .brand:hover{text-decoration:none}
 .brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em}
 .brand-load{color:var(--accent)}
+/* Die Marke (seit 29.11.26 ein Container, Jareks Wahl) steht frei -- ohne Kachel darunter. */
 .mark{
-  width:32px;height:32px;border-radius:var(--r-s);background:var(--accent);
+  width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;flex:none;
 }
 
@@ -136,6 +141,7 @@ header.nav{
   .brand-name{font-size:15px}
   .lang a{padding:5px 8px}
   .langmenu .lang a{padding:11px 12px}
+  article [id]{scroll-margin-top:124px}
 }
 
 /* ── Fließtext ─────────────────────────────────────────── */

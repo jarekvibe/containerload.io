@@ -49,6 +49,8 @@ export default {
     rg5_p: '20′, 40′ en 45′ in één oogopslag.',
     rg6_h: 'CBM berekenen (zeevracht)',
     rg6_p: 'Formule, voorbeeld en calculator.',
+    rg8_h: 'Gebruik het in Claude en ChatGPT',
+    rg8_p: 'AI rekent met de 3D-rekenkern. Gids in het Engels.',
     rg_all: 'Alle pagina’s bekijken →',
     hero_h1: '<span class="hero-kicker">3D-laadcalculator voor containers en vrachtwagens</span>11 pallets in plaats van 8<br><span style="color:var(--dim)">in dezelfde container.</span>',
     hero_sub: 'De gratis 3D-calculator voor containerbelading draait pallets waar dat past, en dan klopt een 20ft met de tabellen van expediteurs. Voer de maten in, controleer in 3D en deel het als link.',

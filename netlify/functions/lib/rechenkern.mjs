@@ -299,7 +299,6 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   })();
   var KINDS_PRESENT = KIND_ORDER.filter(function (k) { return PICK[k]; });
   var KIND_LABEL = (T) => ({ dry: T.kDry, opentop: T.kOpenTop, flatrack: T.kFlatRack, platform: T.kPlatform, reefer: T.kReefer });
-  var KIND_SUB = (T) => ({ dry: T.subDry, opentop: T.subOpenTop, flatrack: T.subFlatRack, platform: T.subPlatform, reefer: T.subReefer });
   var KIND_META = (T) => ({ dry: null, opentop: T.metaOpenTop, flatrack: T.metaFlatRack, platform: T.metaPlatform, reefer: T.metaReefer });
   // Farbwaehler: alle zehn stehen zur Wahl. Wer weisse Kartons hat, soll sie weiss sehen.
   var TYPE_COLORS = ["#3B8CFF", "#16D9C4", "#FF7A1A", "#B15CFF", "#FF3D6E", "#2BE06B", "#FFC21F", "#FF4FD1", "#FFFFFF", "#000000"];
