@@ -88,13 +88,22 @@ test("das Markenzeichen ist dasselbe wie auf der Startseite", () => {
   // Streben statt des Marken-Wuerfels), und ein sichtbarer Spalt im Schriftzug, weil
   // "Container" und der Load-Span zwei Flex-Kinder von .brand waren — das gap:9px zog
   // sie auseinander, und aus ContainerLoad wurde "Container Load".
+  // Seit 29.11.26 ist die Marke ein Container (Jareks Wahl "D") statt des Wuerfels: drei
+  // Flaechen (Dach, Laengsseite, Tuer). Ihre Farben werden aus favicon.svg gelesen, nicht
+  // abgeschrieben -- und muessen dort, auf der Startseite und auf jeder Wissensseite stehen.
   const start = fs.readFileSync(path.join(dir, "..", "index.html"), "utf8");
-  const flaechen = [...new Set([...start.matchAll(/fill="(#0[AaFf]2[Bb]46|#165780|#0[Ff]3[Cc]60)"/g)].map((m) => m[1].toUpperCase()))];
-  assert.strictEqual(flaechen.length, 3, "die drei Wuerfelflaechen stehen nicht mehr in index.html");
+  const favicon = fs.readFileSync(path.join(dir, "..", "favicon.svg"), "utf8");
+  const flaechen = [...favicon.matchAll(/<polygon points="[^"]+" fill="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toUpperCase());
+  assert.strictEqual(flaechen.length, 3, "favicon.svg traegt nicht die drei Flaechen der Marke");
+  for (const flaeche of flaechen) assert.ok(start.toUpperCase().includes(`FILL="${flaeche}"`), `index.html: Flaeche ${flaeche} der Marke fehlt`);
+  for (const alt of ["#0A2B46", "#0F3C60"]) {
+    assert.ok(!start.toUpperCase().includes(`POINTS="12,3.4`), "index.html traegt noch den alten Wuerfel");
+    for (const f of seiten) assert.ok(!lies(f).toUpperCase().includes(alt), `${f}: alte Wuerfelfarbe ${alt}`);
+  }
   for (const f of seiten) {
     const s = lies(f);
     for (const flaeche of flaechen) {
-      assert.ok(s.toUpperCase().includes(flaeche), `${f}: Wuerfelflaeche ${flaeche} fehlt — anderes Zeichen?`);
+      assert.ok(s.toUpperCase().includes(`FILL="${flaeche}"`), `${f}: Flaeche ${flaeche} der Marke fehlt — anderes Zeichen?`);
     }
     assert.ok(/<span class="brand-name">Container<span class="brand-load">Load<\/span><\/span>/.test(s),
       `${f}: Schriftzug ist nicht EIN Element — der Abstand zerreisst ihn`);

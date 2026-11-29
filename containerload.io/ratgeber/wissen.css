@@ -68,8 +68,9 @@ article [id]{scroll-margin-top:88px}
 .brand:hover{text-decoration:none}
 .brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em}
 .brand-load{color:var(--accent)}
+/* Die Marke (seit 29.11.26 ein Container, Jareks Wahl) steht frei -- ohne Kachel darunter. */
 .mark{
-  width:32px;height:32px;border-radius:var(--r-s);background:var(--accent);
+  width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;flex:none;
 }
 
