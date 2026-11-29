@@ -41,6 +41,8 @@ export default {
     rg5_p: '20′、40′、45′ 一目了然。',
     rg6_h: '计算 CBM（海运）',
     rg6_p: '公式、示例和计算器。',
+    rg8_h: '在 Claude 和 ChatGPT 中使用',
+    rg8_p: 'AI 助手用 3D 装箱引擎计算。指南为英文。',
     rg_all: '查看全部页面 →',
     hero_h1: '<span class="hero-kicker">集装箱与货车 3D 装载计算器</span>同一个集装箱<br><span style="color:var(--dim)">装 11 个托盘，而不是 8 个。</span>',
     hero_sub: '这款免费的 3D 集装箱装载计算器会把托盘转到合适的方向，20 英尺箱的结果因此与货代的装箱表一致。输入尺寸，在 3D 中核对，再以链接分享。',

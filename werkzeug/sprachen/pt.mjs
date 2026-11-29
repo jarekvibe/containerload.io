@@ -42,6 +42,8 @@ export default {
     rg5_p: '20′, 40′ e 45′ em um relance.',
     rg6_h: 'Calcular CBM (transporte marítimo)',
     rg6_p: 'Fórmula, exemplo e calculadora.',
+    rg8_h: 'Use no Claude e no ChatGPT',
+    rg8_p: 'A IA calcula com o motor 3D. Guia em inglês.',
     rg_all: 'Ver todas as páginas →',
     hero_h1: '<span class="hero-kicker">Calculadora de carga 3D para contêineres e caminhões</span>11 paletes em vez de&nbsp;8<br><span style="color:var(--dim)">no mesmo contêiner.</span>',
     hero_sub: 'A calculadora gratuita de carga de contêineres em 3D gira os paletes onde encaixam, e assim um 20 pés bate com as tabelas dos agentes de carga. Informe as medidas, confira em 3D e compartilhe como link.',
