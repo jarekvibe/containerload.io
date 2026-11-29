@@ -4137,8 +4137,9 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       manualClear: "Alles entfernen",
       manualUndoBtn: "R\xFCckg\xE4ngig",
       manualHintArmed: (name) => `Klicke im Bild, um „${name}“ abzulegen.`,
-      manualHintIdle: "W\xE4hle unten ein Packst\xFCck, dann im 3D-Bild klicken, um es abzulegen. Platzierte Kisten anklicken, um sie zu entfernen oder zu drehen.",
+      manualHintIdle: "W\xE4hle unten ein Packst\xFCck, dann im 3D-Bild klicken, um es abzulegen. Platzierte Kisten anklicken, um sie zu entfernen oder zu drehen – gedr\xFCckt halten und ziehen, um sie zu verschieben.",
       manualSelTitle: "Ausgew\xE4hlt",
+      manualSelMove: "Kiste ziehen, um sie zu verschieben.",
       manualRemove: "Entfernen",
       manualRotateBtn: "90\xB0 drehen",
       manualNudge: "Feinjustieren",
@@ -4645,8 +4646,9 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       manualClear: "Clear all",
       manualUndoBtn: "Undo",
       manualHintArmed: (name) => `Click in the view to place “${name}”.`,
-      manualHintIdle: "Pick an item below, then click in the 3D view to place it. Click a placed box to remove or rotate it.",
+      manualHintIdle: "Pick an item below, then click in the 3D view to place it. Click a placed box to remove or rotate it – press, hold and drag to move it.",
       manualSelTitle: "Selected",
+      manualSelMove: "Drag the box to move it.",
       manualRemove: "Remove",
       manualRotateBtn: "Rotate 90\xB0",
       manualNudge: "Fine-tune",
@@ -6585,7 +6587,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     }
     return need;
   }
-  function Viewport({ container, result, preset, overrides, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi, manualRot, manualSel, onManualPlace, onManualSelect, shotRef, fokus, onFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }) {
+  function Viewport({ container, result, preset, overrides, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi, manualRot, manualSel, onManualPlace, onManualSelect, onManualMove, shotRef, fokus, onFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }) {
     const mountRef = useRef(null);
     const three = useRef(null);
     const lastDims = useRef("");
@@ -6596,7 +6598,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     // werden nur einmal erzeugt; die Handler duerfen dabei keine veralteten Closures ueber
     // manualMode/manualPlaced/... behalten -> deshalb per Ref statt direktem Prop-Zugriff gelesen).
     const propsRef = useRef({});
-    propsRef.current = { container, cargo, manualMode, manualPlaced, manualArmedTi, manualRot, manualSel, onManualPlace, onManualSelect, result };
+    propsRef.current = { container, cargo, manualMode, manualPlaced, manualArmedTi, manualRot, manualSel, onManualPlace, onManualSelect, onManualMove, result };
     // Der Themenwechsel zieht nach, was der Init-Effekt EINMAL gebaut hat (Nebel, Licht,
     // Schlagschatten) — alles aus dem Bau-Effekt kommt ueber dessen thema-Abhaengigkeit
     // ohnehin frisch aus B.
@@ -6671,6 +6673,13 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       // reicht eine Karte der aktiven Zeiger.
       const zeiger = new Map();
       let pinchD0 = 0, pinchR0 = 0, pinchte = false;
+      // Verschieben im manuellen Modus (Jareks Wunsch, 29.11.26): gedrueckt halten hebt eine
+      // gesetzte Kiste an, die schon ausgewaehlte laesst sich sofort ziehen. "halten" wartet auf
+      // die Haltezeit, "verschiebt" ist die angehobene Kiste.
+      const HALTEN_MS = 380;
+      let halten = null, verschiebt = null;
+      // Die Auswahl atmet sanft -- nicht, wenn das System weniger Bewegung wuenscht.
+      const AUSWAHL_RUHIG = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       const dom = renderer.domElement;
       // ── Manuelles Platzieren (Slice 2): Raycasting gegen die Bodenebene (y=0, nur Seefracht/
       // Hauptcontainer) fuer die Ghost-Vorschau, und gegen bereits platzierte Kisten fuer die Auswahl.
@@ -6853,6 +6862,99 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         const found = t.manualMeshes.find((m) => m.mesh === hits[0].object);
         return found ? found.idx : null;
       };
+      // ── Verschieben (Jareks Wunsch, 29.11.26) ──
+      // Die Vorschau zeigt wie beim Setzen gruen (geht) oder rot (geht nicht) -- geprueft gegen die
+      // Nachbarn OHNE die bewegte Kiste, im Container, in den der Zeiger zeigt. Loslassen setzt sie
+      // ab; geht es dort nicht, bleibt sie, wo sie war (onManualMove bekommt dann null).
+      const haltenAbbrechen = () => {
+        if (halten) clearTimeout(halten.timer);
+        halten = null;
+      };
+      const verschiebenStart = (idx, ev) => {
+        const t = three.current, p = propsRef.current;
+        haltenAbbrechen();
+        const b = p.manualPlaced[idx];
+        if (!t || !b || !p.cargo[b.ti] || !p.manualMode) return;
+        const item = p.cargo[b.ti];
+        const dx = b.rot ? num(item.w) : num(item.l), dz = b.rot ? num(item.l) : num(item.w);
+        // Wo man die Kiste gegriffen hat, bleibt unter dem Zeiger -- sonst springt sie mit ihrer
+        // Mitte zum Zeiger, sobald man sie anhebt.
+        const h0 = manualFloorHit(ev);
+        const griff = h0 && (h0.slot || 0) === (+b.slot || 0) ? { x: b.x + dx / 2 - h0.x, z: b.z + dz / 2 - h0.z } : { x: 0, z: 0 };
+        verschiebt = { idx, ti: b.ti, cid: b.cid, rot: !!b.rot, griff };
+        t.verschiebtIdx = idx;
+        (t.manualMeshes || []).forEach((m) => { if (m.idx === idx) m.mesh.visible = false; });
+        if (t.auswahl && t.auswahl.idx === idx) t.auswahl.rahmen.visible = false;
+        if (!t.moveGhost) {
+          const g = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x37d39f, transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.5 }));
+          g.renderOrder = 5;
+          t.scene.add(g);
+          t.moveGhost = g;
+        }
+        dom.style.cursor = "grabbing";
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
+        if (p.manualSel !== idx) p.onManualSelect(idx);
+        verschiebenZeigen(ev);
+      };
+      const verschiebenZeigen = (e) => {
+        const t = three.current, p = propsRef.current;
+        if (!verschiebt || !t || !t.moveGhost) return;
+        const g = t.moveGhost;
+        const item = p.cargo[verschiebt.ti];
+        const hit = item ? manualFloorHit(e) : null;
+        if (!hit) {
+          g.visible = false;
+          t.moveCandidate = null;
+          return;
+        }
+        const sl = hit.slot || 0;
+        const ketteAnz = (p.result && p.result.chain) || [];
+        const cont = (ketteAnz[sl] && ketteAnz[sl].preset) || p.container;
+        const nachbarn = p.manualPlaced.filter((o, i) => i !== verschiebt.idx && (+o.slot || 0) === sl);
+        const rot = verschiebt.rot;
+        const dx = rot ? num(item.w) : num(item.l), dz = rot ? num(item.l) : num(item.w), h = num(item.h);
+        const edgesX = [], edgesZ = [];
+        nachbarn.forEach((o) => { edgesX.push(o.x, o.x + o.dx); edgesZ.push(o.z, o.z + o.dz); });
+        const originX = snapAxis(hit.x + verschiebt.griff.x - dx / 2, dx, edgesX, SNAP_TOL);
+        const originZ = snapAxis(hit.z + verschiebt.griff.z - dz / 2, dz, edgesZ, SNAP_TOL);
+        const weightUsed = nachbarn.reduce((s, o) => s + (p.cargo[o.ti] ? num(p.cargo[o.ti].weight) : 0), 0);
+        const res = manualCandidate(cont, item, rot, originX, originZ, nachbarn, weightUsed, p.cargo);
+        const off = (t.frame && t.frame.slots && t.frame.slots[sl]) ? t.frame.slots[sl].cx - t.frame.slots[sl].hx : 0;
+        g.visible = true;
+        if (res.ok) {
+          t.moveCandidate = { ti: verschiebt.ti, cid: verschiebt.cid, slot: sl, rot, ...res.box };
+          g.position.set(off + (res.box.x + res.box.dx / 2) / 100, (res.box.y + res.box.dy / 2) / 100, (res.box.z + res.box.dz / 2) / 100);
+          g.scale.set(res.box.dx / 100, res.box.dy / 100, res.box.dz / 100);
+          g.material.color.setHex(0x37d39f);
+          g.material.opacity = 0.42;
+        } else {
+          t.moveCandidate = null;
+          const CL = num(cont.l), CW = num(cont.w);
+          g.position.set(off + (Math.max(0, Math.min(originX, CL - dx)) + dx / 2) / 100, Math.max(h, 1) / 200, (Math.max(0, Math.min(originZ, CW - dz)) + dz / 2) / 100);
+          g.scale.set(Math.max(dx, 1) / 100, Math.max(h, 1) / 100, Math.max(dz, 1) / 100);
+          g.material.color.setHex(0xff5c5c);
+          g.material.opacity = 0.3;
+        }
+      };
+      const verschiebenEnde = (abbrechen) => {
+        const t = three.current, p = propsRef.current;
+        const v = verschiebt;
+        verschiebt = null;
+        dom.style.cursor = "";
+        if (!t || !v) return;
+        const ziel = t.moveCandidate;
+        t.moveCandidate = null;
+        t.verschiebtIdx = null;
+        if (t.moveGhost) {
+          t.scene.remove(t.moveGhost);
+          t.moveGhost.geometry.dispose();
+          t.moveGhost.material.dispose();
+          t.moveGhost = null;
+        }
+        (t.manualMeshes || []).forEach((m) => { if (m.idx === v.idx) m.mesh.visible = true; });
+        if (t.auswahl && t.auswahl.idx === v.idx) t.auswahl.rahmen.visible = true;
+        if (!abbrechen && p.onManualMove) p.onManualMove(v.idx, ziel);
+      };
       const handleManualClick = (e) => {
         const p = propsRef.current;
         if (!p.manualMode) return;
@@ -6871,6 +6973,8 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
             const [a, b] = [...zeiger.values()];
             pinchD0 = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
             pinchR0 = sph.r;
+            haltenAbbrechen();
+            if (verschiebt) verschiebenEnde(true);
             pinchte = true;
             dragging = false;
             dom.setPointerCapture?.(e.pointerId);
@@ -6887,6 +6991,18 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         downX = e.clientX;
         downY = e.clientY;
         dom.setPointerCapture?.(e.pointerId);
+        // Verschieben: auf einer gesetzten Kiste beginnt die Haltezeit. Die schon ausgewaehlte
+        // haengt am Zeiger, sobald er sich bewegt; jede andere nach HALTEN_MS.
+        haltenAbbrechen();
+        const pm = propsRef.current;
+        if (pm.manualMode && pm.manualArmedTi == null && !schiebt) {
+          const idx = raycastManualBoxes(e);
+          if (idx != null) {
+            const h = { idx, x: e.clientX, y: e.clientY, ev: { clientX: e.clientX, clientY: e.clientY }, sofort: idx === pm.manualSel };
+            h.timer = setTimeout(() => { if (halten === h && dragging) verschiebenStart(idx, h.ev); }, HALTEN_MS);
+            halten = h;
+          }
+        }
       };
       const move = (e) => {
         if (zeiger.has(e.pointerId)) zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -6897,7 +7013,27 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           return;
         }
         const p = propsRef.current;
+        if (verschiebt) {
+          verschiebenZeigen(e);
+          return;
+        }
+        if (halten && dragging) {
+          if (Math.hypot(e.clientX - halten.x, e.clientY - halten.y) > CLICK_SLOP) {
+            if (halten.sofort) {
+              verschiebenStart(halten.idx, e);
+              return;
+            }
+            haltenAbbrechen();
+          } else {
+            // Innerhalb der Klick-Toleranz dreht die Kamera nicht -- sonst wackelt das Bild,
+            // waehrend man die Kiste haelt.
+            halten.ev = { clientX: e.clientX, clientY: e.clientY };
+            return;
+          }
+        }
         if (p.manualMode && p.manualArmedTi != null && !dragging) updateGhost(e);
+        // Ueber einer gesetzten Kiste zeigt die Maus eine Hand: man kann sie greifen.
+        if (p.manualMode && p.manualArmedTi == null && !dragging && e.pointerType === "mouse") dom.style.cursor = raycastManualBoxes(e) != null ? "grab" : "";
         if (!dragging) return;
         const dx = e.clientX - px, dy = e.clientY - py;
         if (schiebt) {
@@ -6919,6 +7055,15 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       };
       const up = (e) => {
         zeiger.delete(e.pointerId);
+        if (verschiebt) {
+          dragging = false;
+          schiebt = false;
+          dom.releasePointerCapture?.(e.pointerId);
+          // Bricht das System die Beruehrung ab, bleibt die Kiste, wo sie war.
+          verschiebenEnde(e.type === "pointercancel");
+          return;
+        }
+        haltenAbbrechen();
         // Nach einem Pinch darf der letzte Finger keine Kiste setzen und keinen Sprung
         // in der Drehung ausloesen -- erst wenn beide Finger oben sind, gilt wieder normal.
         if (pinchte) {
@@ -6981,6 +7126,14 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         cur.theta += (sph.theta - cur.theta) * 0.12;
         cur.phi += (sph.phi - cur.phi) * 0.12;
         applyCam();
+        const aw = three.current && three.current.auswahl;
+        if (aw) {
+          const k = AUSWAHL_RUHIG ? 0.5 : 0.5 + 0.5 * Math.sin(now / 450);
+          aw.mat.emissiveIntensity = 0.06 + 0.24 * k;
+          // Der Rahmen atmet zwischen Weiss und Hellgrau -- leise, man soll ihn sehen, nicht hinschauen muessen.
+          aw.rahmenMat.color.setScalar(0.78 + 0.22 * k);
+          aw.rahmenMat.opacity = 0.7 + 0.3 * k;
+        }
         group.children.forEach((cg) => {
           const ud = cg.userData;
           if (ud && ud.popStart) {
@@ -7153,6 +7306,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       return () => {
         cancelAnimationFrame(raf);
         ro.disconnect();
+        haltenAbbrechen();
         dom.removeEventListener("pointerdown", down);
         dom.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
@@ -7598,28 +7752,56 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       // und damit der Fokus sie mit ihrem Container zusammen ausblendet. ──
       if (manualMode && cgSlots.length) {
         const manualMeshList = [];
+        let auswahl = null;
         manualPlaced.forEach((b, idx) => {
           const cgS = cgSlots[Math.min(Math.max(0, +b.slot || 0), cgSlots.length - 1)];
           if (!cgS) return;
           const dx = b.dx / 100, dy = b.dy / 100, dz = b.dz / 100;
           const selected = idx === manualSel;
           const baseMat = typeMat(b.ti);
+          // Die Auswahl (Jarek, 29.11.26: "cleanere Anzeige ... mit einer leichten Umrandung"):
+          // die Kiste behaelt ihre Farbe, darueber eine feine Kante und eine wenig groessere,
+          // durchscheinende Huelle; beide atmen im tick sanft. Vorher wurde sie tuerkis
+          // eingefaerbt und sah aus wie eine andere Ware.
           const mat = selected ? baseMat.clone() : baseMat;
           if (selected) {
-            mat.emissive = new THREE.Color(0x38e0c8);
-            mat.emissiveIntensity = 0.55;
+            mat.emissive = new THREE.Color(0xc7d0db);
+            mat.emissiveIntensity = 0.16;
           }
           const mesh = new THREE.Mesh(boxGeo, mat);
           mesh.scale.set(Math.max(dx - gap, 0.01), Math.max(dy - gap, 0.01), Math.max(dz - gap, 0.01));
           mesh.position.set(b.x / 100 + dx / 2, b.y / 100 + dy / 2, b.z / 100 + dz / 2);
           mesh.castShadow = true;
           mesh.receiveShadow = true;
+          // Eine Kiste, die gerade verschoben wird, zeigt nur ihre Vorschau.
+          mesh.visible = t.verschiebtIdx !== idx;
           cgS.add(mesh);
+          if (selected) {
+            // Ein Rahmen aus zwoelf Leisten (2,5 cm), weiss: er steht auf JEDER Kistenfarbe und ist
+            // von jeder Seite gleich dick. Zwei Vorlaeufer flogen im Browser raus -- ein blauer Rand
+            // ging auf einer blauen Kiste unter, und eine durchscheinende Huelle (BackSide) zeigte
+            // sich nur als Streifen an einer Seite. Linien (LineSegments) sind in WebGL immer 1 px.
+            const rahmenMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false });
+            const rahmen = new THREE.Group();
+            const d = 0.025, sx = mesh.scale.x, sy = mesh.scale.y, sz = mesh.scale.z;
+            const leiste = (lx, ly, lz, x, y, z) => { const m = new THREE.Mesh(boxGeo, rahmenMat); m.scale.set(lx, ly, lz); m.position.set(x, y, z); m.renderOrder = 4; rahmen.add(m); };
+            for (const a of [-1, 1]) for (const c of [-1, 1]) {
+              leiste(sx + d, d, d, 0, a * sy / 2, c * sz / 2);
+              leiste(d, sy + d, d, a * sx / 2, 0, c * sz / 2);
+              leiste(d, d, sz + d, a * sx / 2, c * sy / 2, 0);
+            }
+            rahmen.position.copy(mesh.position);
+            rahmen.visible = mesh.visible;
+            cgS.add(rahmen);
+            auswahl = { idx, mat, rahmen, rahmenMat };
+          }
           manualMeshList.push({ mesh, idx });
         });
         t.manualMeshes = manualMeshList;
+        t.auswahl = auswahl;
       } else {
         t.manualMeshes = [];
+        t.auswahl = null;
       }
       if (willAnimate) {
         // Erster Reveal aus einem geteilten Link: bewusst langsamer + staerker gestaffelt.
@@ -8560,6 +8742,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           manualArmed == null && manualSel == null && /* @__PURE__ */ React.createElement("p", { style: { marginTop: SP.s, fontSize: FS.label, lineHeight: 1.5, color: C.faint } }, T.manualHintIdle),
           selBox && selItem && /* @__PURE__ */ React.createElement("div", { style: { marginTop: SP.m, padding: SP.m, borderRadius: R.l, background: C.raised, boxShadow: `inset 0 0 0 1px ${hexA(C.teal, 0.35)}` } },
             /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.teal, marginBottom: 8 } }, T.manualSelTitle, ": ", selItem.name || "?"),
+            /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, lineHeight: 1.45, color: C.faint, marginBottom: SP.s } }, T.manualSelMove),
             /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-2" },
               /* @__PURE__ */ React.createElement("button", { onClick: manualRemoveSel, style: smallBtn(false, false) }, T.manualRemove),
               selItem.rotatable !== false && /* @__PURE__ */ React.createElement("button", { onClick: manualRotateSel, style: smallBtn(false, false) }, T.manualRotateBtn)
@@ -9007,6 +9190,20 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     const manualNudge = (dxAxis, dzAxis) => {
       if (manualSel == null) return;
       manualUmsetzen(manualPlaced[manualSel].rot, dxAxis, dzAxis);
+    };
+    // Verschieben per Ziehen (Jarek, 29.11.26): der Viewport hat das Ziel schon gegen die
+    // Nachbarn OHNE die bewegte Kiste geprueft; hier wird nur eingesetzt. Was auf der Kiste
+    // stand, faellt mit settleSlots herunter -- nichts schwebt. Ohne Ziel bleibt alles stehen.
+    const manualMove = (idx, box) => {
+      if (idx == null || !manualPlaced[idx]) return;
+      if (!box) {
+        setToast(T.manualInvalid);
+        return;
+      }
+      const next = manualPlaced.slice();
+      next[idx] = { ...box, ti: manualPlaced[idx].ti, cid: manualPlaced[idx].cid };
+      manualPush(settleSlots(next));
+      setManualSel(idx);
     };
     const manualClear = () => {
       manualPush([]);
@@ -11954,7 +12151,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "kopf-einst flex items-center gap-2" }, themaSchalter, sprachWahl))), fassungEl, vmEl, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col lg:flex-row flex-1 min-h-0 gap-3 p-3" }, /* Auf dem Telefon steht die 3D-Ansicht ZUERST (order-Klassen): wer einen geteilten
        Plan an der Rampe oeffnet, will den Plan sehen, nicht erst durch Container-Wahl und
        Ladungsliste scrollen. Ab lg gilt wieder die Dokument-Reihenfolge (Spalten). */
-    /* @__PURE__ */ React.createElement("aside", { className: "order-2 lg:order-none w-full lg:w-[336px] lg:flex-shrink-0 lg:min-h-0 lg:overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-6" }, /* @__PURE__ */ React.createElement(Seg, { items: [["sea", T.domSea], ["road", T.domRoad]], value: domain, onPick: switchDomain, accentOf: (d) => d === "road" ? C.teal : C.accent })), domain === "road" ? /* @__PURE__ */ React.createElement(VehiclePicker, { preset, applyPreset, container, setCont, T, AC, unit }) : /* @__PURE__ */ React.createElement(ContainerPicker, { preset, applyPreset, container, setCont, T, carrier, pickCarrier, unit }), domain === "sea" && (() => { const recDisabled = cargo.reduce((s, t) => s + Math.max(0, num(t.qty)), 0) === 0; return /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: recDisabled, onClick: openRec }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M9 18h6M10 21h4" }), /* @__PURE__ */ React.createElement("path", { d: "M12 3a6 6 0 0 0-3.4 10.9c.7.5 1.1 1.3 1.2 2.1h4.4c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" })), T.recBtn)); })(), /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: !sichtPlaced.length, onClick: () => setSichOpen(true) }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z" }), /* @__PURE__ */ React.createElement("path", { d: "M9 11.5l2 2 4-4" })), T.sichBtn)), !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: chatOffen ? "accent" : "primary", size: "l", wide: true, style: chatOffen ? void 0 : { background: STEVIE.gelb, color: STEVIE.tinte }, onClick: () => { if (!chatOffen) { zaehl("stevie-geoeffnet"); setChatMini(false); } setChatOffen((o) => !o); } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: ICO.m }), T.chatBtn)), domain === "sea" && /* @__PURE__ */ React.createElement(ManualPanel, { manualMode, manualToggle, cargo, manualPlaced, manualArmed, manualArm, manualRot, setManualRot, manualSel, manualRemoveSel, manualRotateSel, manualNudge, manualClear, manualLoadAuto, manualUndoLast, manualUndoLen: manualUndo.length, hasAutoResult: !!(rohResult && rohResult.chain && rohResult.chain[0] && rohResult.chain[0].placed && rohResult.chain[0].placed.length), manualChain, manualAddSlot, manualDropSlot, manualAutoFill, fokus, onFokus: setFokus, T, C }), !wide && cargoEl), /* @__PURE__ */ React.createElement("main", { className: "order-1 lg:order-none flex-1 min-w-0 min-h-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1 min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden", style: { borderRadius: R.l, boxShadow: `${C.schatten}, inset 0 0 0 1px rgba(0,0,0,0.35)` } }, /* @__PURE__ */ React.createElement(Viewport, { container, result, preset, overrides: chainOverride, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi: manualArmed, manualRot, manualSel, onManualPlace: manualPlace, onManualSelect: manualSelect, shotRef, fokus, onFokus: setFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }), wide && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { left: 16, right: 16, bottom: 40, zIndex: 6, borderRadius: R.l, overflow: "hidden", background: hexA(C.glass, 0.85), backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: `1px solid ${hexA(C.lineHi, 0.55)}`, boxShadow: C.schatten } }, leisteEl(true)), (container.kind === "flatrack" || container.kind === "platform") && /* @__PURE__ */ React.createElement("button", { onClick: () => setForceCentered((v) => !v), className: "absolute top-4 left-1/2 clrise flex items-center gap-2 rounded-lg px-3 py-2", style: { transform: "translateX(-50%)", zIndex: 7, fontFamily: SANS, fontSize: FS.label, fontWeight: FW.semi, color: forceCentered ? C.text : C.dim, background: hexA(C.chrome, 0.86), border: `1px solid ${forceCentered ? hexA(C.accent, 0.6) : C.lineHi}`, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 11, height: 11, borderRadius: R.s, border: `1px solid ${forceCentered ? C.accent : C.faint}`, background: forceCentered ? C.accent : "transparent", display: "inline-block" } }), T.forceCenter), stevieLauncher && /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("stevie-geoeffnet"); setChatMini(false); setChatOffen(true); }, "aria-label": T.chatBtn, title: T.chatBtn, className: "absolute flex items-center justify-center clrise stevie-puls hover:brightness-110", style: { right: 16, bottom: buehneUnten + (stevieHoch ? 72 : 0), transition: "bottom .25s, filter .18s", zIndex: 8, width: 56, height: 56, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: 28 })), chatOffen && !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col clrise", style: { right: 16, bottom: buehneUnten, width: "min(400px, calc(100% - 32px))", maxHeight: "min(60%, 460px)", zIndex: 8, background: hexA(C.chrome, 0.72), backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: `1px solid ${hexA(STEVIE.gelb, 0.4)}`, borderRadius: R.l, boxShadow: "0 24px 70px -18px rgba(0,0,0,0.9)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-3", style: { background: hexA(STEVIE.gelb, 0.08), borderBottom: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: `${R.l}px ${R.l}px 0 0` } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: SP.xxl }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.lead, fontWeight: FW.bold, color: C.text, lineHeight: 1.15 } }, T.chatTitle), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.dim, lineHeight: 1.3 } }, T.chatRolle)), /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.bold, color: STEVIE.gelb, background: hexA(STEVIE.gelb, 0.14) } }, "Beta"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatMini((m) => !m), "aria-label": chatMini ? T.chatGross : T.chatKlein, title: chatMini ? T.chatGross : T.chatKlein, className: "ml-auto w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, chatMini ? "▴" : "–"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatOffen(false), "aria-label": T.close, className: "w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, "\xD7")), !chatMini && /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2", style: { minHeight: 150 } }, chatVerlauf.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2", style: { maxWidth: "88%" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, borderRadius: "16px 16px 16px 4px" } }, T.chatIntro)), chatVerlauf.map((m, mi) => m.rolle === "nutzer" ? /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-end", style: { maxWidth: "82%", alignSelf: "flex-end" } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.semi, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 4px 16px" } }, m.text)) : /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-start flex items-end gap-2", style: { maxWidth: "88%", alignSelf: "flex-start" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 16px 4px" } }, m.text), m.chips && m.chips.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-1" }, m.chips.map((ch, ci) => /* @__PURE__ */ React.createElement("span", { key: ci, className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.semi, color: C.good, background: hexA(C.good, 0.12) } }, "✓ " + ch)))))), chatBusy && /* @__PURE__ */ React.createElement("div", { className: "self-start flex items-end gap-2", "aria-label": T.chatDenkt, title: T.chatDenkt }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "stevie-tipp px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: "16px 16px 16px 4px", lineHeight: 1 } }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null))), chatFehler && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-3 py-2", style: { background: hexA(C.warn, 0.12), border: `1px solid ${hexA(C.warn, 0.4)}`, color: C.warn, fontSize: FS.small, fontWeight: FW.semi } }, chatFehler), /* @__PURE__ */ React.createElement("div", { ref: chatEndeRef })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3", style: { borderTop: `1px solid ${hexA(STEVIE.gelb, 0.18)}` } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { value: chatEingabe, "data-plan-undo": "1", onChange: (e) => setChatEingabe(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") chatSenden(); }, placeholder: T.chatPh, className: "flex-1 px-4 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${C.fieldBorder}`, color: C.text, fontSize: FS.small, outline: "none", borderRadius: 999 } }), /* @__PURE__ */ React.createElement("button", { onClick: chatSenden, disabled: chatBusy || !chatEingabe.trim(), className: "transition hover:brightness-110", style: { padding: `${SP.s}px ${SP.l}px`, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.bold, cursor: chatBusy || !chatEingabe.trim() ? "default" : "pointer", opacity: chatBusy || !chatEingabe.trim() ? 0.5 : 1 } }, T.chatSenden)), !chatMini && /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.4 } }, T.chatHinweis))), result.oog && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { top: "50%", left: 16, transform: "translateY(-50%)", zIndex: 5, maxWidth: 240, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl p-3", style: { background: hexA(C.chrome, 0.85), border: `1px solid ${hexA(C.warn, 0.45)}`, boxShadow: "0 10px 40px -12px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.warn, marginBottom: 4 } }, T.oogTitle), oogRows.map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex justify-between gap-4", style: { fontFamily: SANS, fontSize: FS.label, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: C.dim } }, r.lbl), /* @__PURE__ */ React.createElement("span", { style: { color: C.text, fontWeight: FW.bold } }, r.v + " cm"))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.warnSoft, marginTop: 4, fontWeight: FW.semi } }, T.oogSlots(result.oogBlocked)), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.faint, marginTop: 8 } }, T.oogDisc), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("oog-ansehen"); setOogKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg transition hover:brightness-110", style: { pointerEvents: "auto", marginTop: 8, background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.oogKran))), !manualMode && achsRuecke > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-4 clrise", style: { zIndex: 6, maxWidth: "min(340px, calc(100% - 140px))" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { background: C.glass, border: `1px solid ${hexA(AC, 0.5)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.soft } }, T.axleShiftBild(achsRuecke / 100)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("achslast-ansehen"); setAchsKino((v) => ({ n: (v ? v.n : 0) + 1, slot: fokusSlot ? fokus : 0, cm: achsRuecke })); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.label, fontWeight: FW.semi, cursor: "pointer" } }, T.axleKino))), doorFails.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 rounded-2xl px-4 py-2", style: { background: hexA(C.warnGlas, 0.9), border: `1px solid ${hexA(C.warn, 0.55)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: FS.lead, fontWeight: FW.bold, color: C.warn, lineHeight: 1 } }, "!"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.3, color: C.warnSoft, maxWidth: 250 } }, otDach ? T.doorWarnOT(doorFails.length) : T.doorWarn(doorFails.length), " \xB7 ", otDach ? T.doorHintOT(otDach.l, otDach.w) : T.doorHint(doorOpening.w, doorOpening.h)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("tuer-warum"); setTuerKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.doorWhy))), !manualMode && zeigeBanner && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(result.rotHintAll ? C.accent : empfBesser || (sug && (sug.type === "single" || sug.type === "equip")) ? C.hint : C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.h3 } }, result.rotHintAll ? "\u21BB" : "\u2192"), /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, result.rotHintAll && T.recRot(preset), !result.rotHintAll && empfBesser && T.recBetter(sugLabel), !result.rotHintAll && !empfBesser && sug && sug.type === "single" && T.recSingle(sug.name), !result.rotHintAll && !empfBesser && sug && sug.type === "multi" && T.recMulti(sugLabel), !result.rotHintAll && sug && sug.type === "toobig" && T.recTooBig(sug.item), !result.rotHintAll && sug && sug.type === "tooheavy" && T.recTooHeavy(sug.item), !result.rotHintAll && sug && sug.type === "vehicles" && T.recVehicles(sug.count, sug.name), !result.rotHintAll && sug && sug.type === "equip" && T.recEquip(sug.name, sug.reason), !result.rotHintAll && !sug && T.recNoFit(offenGesamt)), result.rotHintAll && /* @__PURE__ */ React.createElement("button", { onClick: enableAllRotate, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.rotOn), !result.rotHintAll && sug && sug.type === "single" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "equip" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "multi" && sug.combo && sug.combo.length > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => uebernehmeKombi(sug.combo), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply))), !manualMode && !zeigeBanner && !teilenAnstossAktiv && sichWarnzahl > 0 && !sichBannerWeg && !sichZeige && !sichOpen && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.sichBanner(sichWarnzahl)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.sichBtn), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichBannerWeg(true), "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×"))), !manualMode && sichZeige && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: R.s, background: hexA(C.warn, 0.55), border: `1px solid ${C.warn}`, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.small, color: C.soft, fontWeight: FW.semi, whiteSpace: "nowrap" } }, T.sichChip((sichZonen || []).length)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.small, fontWeight: FW.semi, cursor: "pointer" } }, T.railDetails), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichZeige(false), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: "none", border: 0, color: C.faint, fontSize: FS.small, cursor: "pointer" } }, T.sichChipZu))), teilenAnstossAktiv && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.accent, 0.45)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.teilenNudge), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("teilen-anstoss"); doShare(); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.teilenNudgeBtn), /* @__PURE__ */ React.createElement("button", { onClick: teilenNudgeWeg, "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "\xD7")))), /* @__PURE__ */ railEl), wide && /* @__PURE__ */ React.createElement("aside", { key: "cargo", className: "w-[352px] flex-shrink-0 min-h-0 overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, cargoEl)), shareBar && /* @__PURE__ */ React.createElement("div", { className: "px-6 py-2 flex items-center justify-center gap-3 flex-wrap", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, color: C.dim } }, /* @__PURE__ */ React.createElement("span", null, T.shareBar), /* @__PURE__ */ React.createElement("a", { href: "/app" + (LANG === "de" ? "" : "?lang=" + LANG), className: "px-2 py-2 lg:px-0 lg:py-0", style: { color: C.accent, fontWeight: FW.semi, textDecoration: "none", whiteSpace: "nowrap" } }, T.shareBarBtn), /* @__PURE__ */ React.createElement("button", { onClick: shareBarWeg, "aria-label": T.cancel, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×")), rampeEl, /* @__PURE__ */ React.createElement("footer", { className: "px-6 py-3 flex items-center justify-between gap-4", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, fontWeight: 400, color: C.faint, letterSpacing: "0" } }, /* @__PURE__ */ React.createElement("span", null, (domain === "road" ? T.footLRoad : T.footL).replace(/cm \xB7 kg$/, zollModus ? "in \xB7 lb" : "cm \xB7 kg")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center", style: { gap: SP.s } },
+    /* @__PURE__ */ React.createElement("aside", { className: "order-2 lg:order-none w-full lg:w-[336px] lg:flex-shrink-0 lg:min-h-0 lg:overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-6" }, /* @__PURE__ */ React.createElement(Seg, { items: [["sea", T.domSea], ["road", T.domRoad]], value: domain, onPick: switchDomain, accentOf: (d) => d === "road" ? C.teal : C.accent })), domain === "road" ? /* @__PURE__ */ React.createElement(VehiclePicker, { preset, applyPreset, container, setCont, T, AC, unit }) : /* @__PURE__ */ React.createElement(ContainerPicker, { preset, applyPreset, container, setCont, T, carrier, pickCarrier, unit }), domain === "sea" && (() => { const recDisabled = cargo.reduce((s, t) => s + Math.max(0, num(t.qty)), 0) === 0; return /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: recDisabled, onClick: openRec }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M9 18h6M10 21h4" }), /* @__PURE__ */ React.createElement("path", { d: "M12 3a6 6 0 0 0-3.4 10.9c.7.5 1.1 1.3 1.2 2.1h4.4c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" })), T.recBtn)); })(), /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: !sichtPlaced.length, onClick: () => setSichOpen(true) }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z" }), /* @__PURE__ */ React.createElement("path", { d: "M9 11.5l2 2 4-4" })), T.sichBtn)), !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: chatOffen ? "accent" : "primary", size: "l", wide: true, style: chatOffen ? void 0 : { background: STEVIE.gelb, color: STEVIE.tinte }, onClick: () => { if (!chatOffen) { zaehl("stevie-geoeffnet"); setChatMini(false); } setChatOffen((o) => !o); } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: ICO.m }), T.chatBtn)), domain === "sea" && /* @__PURE__ */ React.createElement(ManualPanel, { manualMode, manualToggle, cargo, manualPlaced, manualArmed, manualArm, manualRot, setManualRot, manualSel, manualRemoveSel, manualRotateSel, manualNudge, manualClear, manualLoadAuto, manualUndoLast, manualUndoLen: manualUndo.length, hasAutoResult: !!(rohResult && rohResult.chain && rohResult.chain[0] && rohResult.chain[0].placed && rohResult.chain[0].placed.length), manualChain, manualAddSlot, manualDropSlot, manualAutoFill, fokus, onFokus: setFokus, T, C }), !wide && cargoEl), /* @__PURE__ */ React.createElement("main", { className: "order-1 lg:order-none flex-1 min-w-0 min-h-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1 min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden", style: { borderRadius: R.l, boxShadow: `${C.schatten}, inset 0 0 0 1px rgba(0,0,0,0.35)` } }, /* @__PURE__ */ React.createElement(Viewport, { container, result, preset, overrides: chainOverride, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi: manualArmed, manualRot, manualSel, onManualPlace: manualPlace, onManualSelect: manualSelect, onManualMove: manualMove, shotRef, fokus, onFokus: setFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }), wide && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { left: 16, right: 16, bottom: 40, zIndex: 6, borderRadius: R.l, overflow: "hidden", background: hexA(C.glass, 0.85), backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: `1px solid ${hexA(C.lineHi, 0.55)}`, boxShadow: C.schatten } }, leisteEl(true)), (container.kind === "flatrack" || container.kind === "platform") && /* @__PURE__ */ React.createElement("button", { onClick: () => setForceCentered((v) => !v), className: "absolute top-4 left-1/2 clrise flex items-center gap-2 rounded-lg px-3 py-2", style: { transform: "translateX(-50%)", zIndex: 7, fontFamily: SANS, fontSize: FS.label, fontWeight: FW.semi, color: forceCentered ? C.text : C.dim, background: hexA(C.chrome, 0.86), border: `1px solid ${forceCentered ? hexA(C.accent, 0.6) : C.lineHi}`, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 11, height: 11, borderRadius: R.s, border: `1px solid ${forceCentered ? C.accent : C.faint}`, background: forceCentered ? C.accent : "transparent", display: "inline-block" } }), T.forceCenter), stevieLauncher && /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("stevie-geoeffnet"); setChatMini(false); setChatOffen(true); }, "aria-label": T.chatBtn, title: T.chatBtn, className: "absolute flex items-center justify-center clrise stevie-puls hover:brightness-110", style: { right: 16, bottom: buehneUnten + (stevieHoch ? 72 : 0), transition: "bottom .25s, filter .18s", zIndex: 8, width: 56, height: 56, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: 28 })), chatOffen && !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col clrise", style: { right: 16, bottom: buehneUnten, width: "min(400px, calc(100% - 32px))", maxHeight: "min(60%, 460px)", zIndex: 8, background: hexA(C.chrome, 0.72), backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: `1px solid ${hexA(STEVIE.gelb, 0.4)}`, borderRadius: R.l, boxShadow: "0 24px 70px -18px rgba(0,0,0,0.9)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-3", style: { background: hexA(STEVIE.gelb, 0.08), borderBottom: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: `${R.l}px ${R.l}px 0 0` } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: SP.xxl }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.lead, fontWeight: FW.bold, color: C.text, lineHeight: 1.15 } }, T.chatTitle), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.dim, lineHeight: 1.3 } }, T.chatRolle)), /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.bold, color: STEVIE.gelb, background: hexA(STEVIE.gelb, 0.14) } }, "Beta"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatMini((m) => !m), "aria-label": chatMini ? T.chatGross : T.chatKlein, title: chatMini ? T.chatGross : T.chatKlein, className: "ml-auto w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, chatMini ? "▴" : "–"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatOffen(false), "aria-label": T.close, className: "w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, "\xD7")), !chatMini && /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2", style: { minHeight: 150 } }, chatVerlauf.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2", style: { maxWidth: "88%" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, borderRadius: "16px 16px 16px 4px" } }, T.chatIntro)), chatVerlauf.map((m, mi) => m.rolle === "nutzer" ? /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-end", style: { maxWidth: "82%", alignSelf: "flex-end" } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.semi, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 4px 16px" } }, m.text)) : /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-start flex items-end gap-2", style: { maxWidth: "88%", alignSelf: "flex-start" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 16px 4px" } }, m.text), m.chips && m.chips.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-1" }, m.chips.map((ch, ci) => /* @__PURE__ */ React.createElement("span", { key: ci, className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.semi, color: C.good, background: hexA(C.good, 0.12) } }, "✓ " + ch)))))), chatBusy && /* @__PURE__ */ React.createElement("div", { className: "self-start flex items-end gap-2", "aria-label": T.chatDenkt, title: T.chatDenkt }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "stevie-tipp px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: "16px 16px 16px 4px", lineHeight: 1 } }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null))), chatFehler && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-3 py-2", style: { background: hexA(C.warn, 0.12), border: `1px solid ${hexA(C.warn, 0.4)}`, color: C.warn, fontSize: FS.small, fontWeight: FW.semi } }, chatFehler), /* @__PURE__ */ React.createElement("div", { ref: chatEndeRef })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3", style: { borderTop: `1px solid ${hexA(STEVIE.gelb, 0.18)}` } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { value: chatEingabe, "data-plan-undo": "1", onChange: (e) => setChatEingabe(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") chatSenden(); }, placeholder: T.chatPh, className: "flex-1 px-4 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${C.fieldBorder}`, color: C.text, fontSize: FS.small, outline: "none", borderRadius: 999 } }), /* @__PURE__ */ React.createElement("button", { onClick: chatSenden, disabled: chatBusy || !chatEingabe.trim(), className: "transition hover:brightness-110", style: { padding: `${SP.s}px ${SP.l}px`, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.bold, cursor: chatBusy || !chatEingabe.trim() ? "default" : "pointer", opacity: chatBusy || !chatEingabe.trim() ? 0.5 : 1 } }, T.chatSenden)), !chatMini && /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.4 } }, T.chatHinweis))), result.oog && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { top: "50%", left: 16, transform: "translateY(-50%)", zIndex: 5, maxWidth: 240, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl p-3", style: { background: hexA(C.chrome, 0.85), border: `1px solid ${hexA(C.warn, 0.45)}`, boxShadow: "0 10px 40px -12px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.warn, marginBottom: 4 } }, T.oogTitle), oogRows.map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex justify-between gap-4", style: { fontFamily: SANS, fontSize: FS.label, lineHeight: 1.5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: C.dim } }, r.lbl), /* @__PURE__ */ React.createElement("span", { style: { color: C.text, fontWeight: FW.bold } }, r.v + " cm"))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.warnSoft, marginTop: 4, fontWeight: FW.semi } }, T.oogSlots(result.oogBlocked)), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.faint, marginTop: 8 } }, T.oogDisc), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("oog-ansehen"); setOogKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg transition hover:brightness-110", style: { pointerEvents: "auto", marginTop: 8, background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.oogKran))), !manualMode && achsRuecke > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-4 clrise", style: { zIndex: 6, maxWidth: "min(340px, calc(100% - 140px))" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { background: C.glass, border: `1px solid ${hexA(AC, 0.5)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.soft } }, T.axleShiftBild(achsRuecke / 100)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("achslast-ansehen"); setAchsKino((v) => ({ n: (v ? v.n : 0) + 1, slot: fokusSlot ? fokus : 0, cm: achsRuecke })); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.label, fontWeight: FW.semi, cursor: "pointer" } }, T.axleKino))), doorFails.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 rounded-2xl px-4 py-2", style: { background: hexA(C.warnGlas, 0.9), border: `1px solid ${hexA(C.warn, 0.55)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: FS.lead, fontWeight: FW.bold, color: C.warn, lineHeight: 1 } }, "!"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.3, color: C.warnSoft, maxWidth: 250 } }, otDach ? T.doorWarnOT(doorFails.length) : T.doorWarn(doorFails.length), " \xB7 ", otDach ? T.doorHintOT(otDach.l, otDach.w) : T.doorHint(doorOpening.w, doorOpening.h)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("tuer-warum"); setTuerKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.doorWhy))), !manualMode && zeigeBanner && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(result.rotHintAll ? C.accent : empfBesser || (sug && (sug.type === "single" || sug.type === "equip")) ? C.hint : C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.h3 } }, result.rotHintAll ? "\u21BB" : "\u2192"), /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, result.rotHintAll && T.recRot(preset), !result.rotHintAll && empfBesser && T.recBetter(sugLabel), !result.rotHintAll && !empfBesser && sug && sug.type === "single" && T.recSingle(sug.name), !result.rotHintAll && !empfBesser && sug && sug.type === "multi" && T.recMulti(sugLabel), !result.rotHintAll && sug && sug.type === "toobig" && T.recTooBig(sug.item), !result.rotHintAll && sug && sug.type === "tooheavy" && T.recTooHeavy(sug.item), !result.rotHintAll && sug && sug.type === "vehicles" && T.recVehicles(sug.count, sug.name), !result.rotHintAll && sug && sug.type === "equip" && T.recEquip(sug.name, sug.reason), !result.rotHintAll && !sug && T.recNoFit(offenGesamt)), result.rotHintAll && /* @__PURE__ */ React.createElement("button", { onClick: enableAllRotate, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.rotOn), !result.rotHintAll && sug && sug.type === "single" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "equip" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "multi" && sug.combo && sug.combo.length > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => uebernehmeKombi(sug.combo), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply))), !manualMode && !zeigeBanner && !teilenAnstossAktiv && sichWarnzahl > 0 && !sichBannerWeg && !sichZeige && !sichOpen && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.sichBanner(sichWarnzahl)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.sichBtn), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichBannerWeg(true), "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×"))), !manualMode && sichZeige && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: R.s, background: hexA(C.warn, 0.55), border: `1px solid ${C.warn}`, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.small, color: C.soft, fontWeight: FW.semi, whiteSpace: "nowrap" } }, T.sichChip((sichZonen || []).length)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.small, fontWeight: FW.semi, cursor: "pointer" } }, T.railDetails), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichZeige(false), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: "none", border: 0, color: C.faint, fontSize: FS.small, cursor: "pointer" } }, T.sichChipZu))), teilenAnstossAktiv && /* @__PURE__ */ React.createElement("div", { className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.accent, 0.45)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.teilenNudge), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("teilen-anstoss"); doShare(); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.teilenNudgeBtn), /* @__PURE__ */ React.createElement("button", { onClick: teilenNudgeWeg, "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "\xD7")))), /* @__PURE__ */ railEl), wide && /* @__PURE__ */ React.createElement("aside", { key: "cargo", className: "w-[352px] flex-shrink-0 min-h-0 overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, cargoEl)), shareBar && /* @__PURE__ */ React.createElement("div", { className: "px-6 py-2 flex items-center justify-center gap-3 flex-wrap", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, color: C.dim } }, /* @__PURE__ */ React.createElement("span", null, T.shareBar), /* @__PURE__ */ React.createElement("a", { href: "/app" + (LANG === "de" ? "" : "?lang=" + LANG), className: "px-2 py-2 lg:px-0 lg:py-0", style: { color: C.accent, fontWeight: FW.semi, textDecoration: "none", whiteSpace: "nowrap" } }, T.shareBarBtn), /* @__PURE__ */ React.createElement("button", { onClick: shareBarWeg, "aria-label": T.cancel, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×")), rampeEl, /* @__PURE__ */ React.createElement("footer", { className: "px-6 py-3 flex items-center justify-between gap-4", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, fontWeight: 400, color: C.faint, letterSpacing: "0" } }, /* @__PURE__ */ React.createElement("span", null, (domain === "road" ? T.footLRoad : T.footL).replace(/cm \xB7 kg$/, zollModus ? "in \xB7 lb" : "cm \xB7 kg")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center", style: { gap: SP.s } },
           /* @__PURE__ */ React.createElement("span", null, T.footR),
           // Der Weg zurueck. Er stand hier als unterstrichene Textstelle in derselben Farbe wie
           // die Fusszeile drumherum -- gemeldet als "zu unscheinbar", und das war er auch:
