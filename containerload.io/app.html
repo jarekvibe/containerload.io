@@ -473,7 +473,6 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   })();
   var KINDS_PRESENT = KIND_ORDER.filter(function (k) { return PICK[k]; });
   var KIND_LABEL = (T) => ({ dry: T.kDry, opentop: T.kOpenTop, flatrack: T.kFlatRack, platform: T.kPlatform, reefer: T.kReefer });
-  var KIND_SUB = (T) => ({ dry: T.subDry, opentop: T.subOpenTop, flatrack: T.subFlatRack, platform: T.subPlatform, reefer: T.subReefer });
   var KIND_META = (T) => ({ dry: null, opentop: T.metaOpenTop, flatrack: T.metaFlatRack, platform: T.metaPlatform, reefer: T.metaReefer });
   // Farbwaehler: alle zehn stehen zur Wahl. Wer weisse Kartons hat, soll sie weiss sehen.
   var TYPE_COLORS = ["#3B8CFF", "#16D9C4", "#FF7A1A", "#B15CFF", "#FF3D6E", "#2BE06B", "#FFC21F", "#FF4FD1", "#FFFFFF", "#000000"];
@@ -3868,8 +3867,8 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       len: "L\xE4nge",
       wid: "Breite",
       hei: "H\xF6he",
-      ctType: "Typ", ctHeight: "H\xF6he", ctStandard: "Standard", ctHighCube: "High Cube",
-      ctAdjust: "Ma\xDFe anpassen", ctCustom: "Custom",
+      ctStandard: "Standard", ctHighCube: "High Cube",
+      ctAdjust: "Ma\xDFe anpassen", ctMore: "Weitere Container", ctCustom: "Custom",
       ctCarrier: "Reederei", ctCarrierStd: "Standard (ISO)", moreMenu: "Weitere Aktionen", ctChange: "Ändern", ctDone: "Fertig",
       ctCustomSub: "eigene Ma\xDFe",
       ctCarrierSrc: (n) => "Innenma\xDFe laut " + n + " \xB7 unverbindlich \xB7 ",
@@ -3877,7 +3876,6 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       ctCarrierOpen: "Quelle nachlesen",
       cargoToggle: "Position auf- oder zuklappen",
       kDry: "Standard", kOpenTop: "Open Top", kFlatRack: "Flat Rack", kPlatform: "Platform", kReefer: "Reefer",
-      subDry: "GP / HC", subOpenTop: "Dach offen", subFlatRack: "Stirnw\xE4nde", subPlatform: "nur Deck", subReefer: "isoliert",
       vhTilt: "Planensattel", vhSwap: "Wechselbr\xFCcke", vhRigid: "Motorwagen", vh75: "7,5-Tonner", vhVan: "Sprinter",
       vmTilt: "Curtainsider \xB7 EN 12642", vmSwap: "BDF C745", vmRigid: "Solo-Lkw \xB7 Richtwert",
       vm75: "Verteiler \xB7 Richtwert", vmVan: "Kastenwagen \xB7 Richtwert",
@@ -4381,8 +4379,8 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       len: "Length",
       wid: "Width",
       hei: "Height",
-      ctType: "Type", ctHeight: "Height", ctStandard: "Standard", ctHighCube: "High Cube",
-      ctAdjust: "Adjust size", ctCustom: "Custom",
+      ctStandard: "Standard", ctHighCube: "High Cube",
+      ctAdjust: "Adjust size", ctMore: "More containers", ctCustom: "Custom",
       ctCarrier: "Carrier", ctCarrierStd: "Standard (ISO)", moreMenu: "More actions", ctChange: "Change", ctDone: "Done",
       ctCustomSub: "own size",
       ctCarrierSrc: (n) => "Inside dimensions per " + n + " \xB7 non-binding \xB7 ",
@@ -4390,7 +4388,6 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       ctCarrierOpen: "Read the source",
       cargoToggle: "Expand or collapse item",
       kDry: "Standard", kOpenTop: "Open Top", kFlatRack: "Flat Rack", kPlatform: "Platform", kReefer: "Reefer",
-      subDry: "GP / HC", subOpenTop: "open roof", subFlatRack: "end walls", subPlatform: "deck only", subReefer: "insulated",
       vhTilt: "Curtainsider", vhSwap: "Swap body", vhRigid: "Rigid truck", vh75: "7.5-t truck", vhVan: "Van",
       vmTilt: "Semi-trailer \xB7 EN 12642", vmSwap: "BDF C745", vmRigid: "Rigid \xB7 guide value",
       vm75: "Distribution \xB7 guide value", vmVan: "Panel van \xB7 guide value",
@@ -8524,43 +8521,17 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       }
     );
   };
-  function ContainerGlyph({ length, on, kind = "dry" }) {
-    const steel = on ? "#8fc8ff" : "#5a6a7e";
-    const line = on ? C.accent : "#3a4a5e";
-    const W = 120, H = 44, bx = 3, by = 5, bh = H - 14, bw = W - 6, doorW = 18, bodyW = bw - doorW;
-    const cc = (a, b, k) => /* @__PURE__ */ React.createElement("rect", { key: k, x: a, y: b, width: "4.5", height: "4.5", rx: "1", fill: steel });
-    const els = [];
-    if (kind === "flatrack") {
-      const deckY = by + bh - 6;
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "dk", x: bx, y: deckY, width: bw, height: 6, fill: on ? "#15334e" : "#1C2531", stroke: steel, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "wl", x: bx, y: by, width: 6, height: bh - 6, fill: on ? "#0e2438" : "#1C2531", stroke: steel, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "wr", x: bx + bw - 6, y: by, width: 6, height: bh - 6, fill: on ? "#0e2438" : "#1C2531", stroke: steel, strokeWidth: ICO.sw }));
-    } else if (kind === "platform") {
-      const deckY = by + bh - 9;
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "dk", x: bx, y: deckY, width: bw, height: 9, fill: on ? "#15334e" : "#1C2531", stroke: steel, strokeWidth: ICO.sw }));
-      [0.25, 0.5, 0.75].forEach((f, i) => els.push(/* @__PURE__ */ React.createElement("line", { key: "p" + i, x1: bx + bw * f, y1: deckY, x2: bx + bw * f, y2: deckY + 9, stroke: line, strokeOpacity: 0.4, strokeWidth: ICO.sw })));
-    } else {
-      // dry / reefer / opentop: geschlossener Korpus + Tuer rechts
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "b1", x: bx, y: by, width: bodyW, height: bh / 2, fill: on ? "#15334e" : "#1C2531" }));
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "b2", x: bx, y: by + bh / 2, width: bodyW, height: bh / 2, fill: on ? "#0e2438" : "#1C2531" }));
-      els.push(/* @__PURE__ */ React.createElement("line", { key: "eL", x1: bx, y1: by, x2: bx, y2: by + bh, stroke: steel, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("line", { key: "eR", x1: bx + bodyW, y1: by, x2: bx + bodyW, y2: by + bh, stroke: steel, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("line", { key: "eB", x1: bx, y1: by + bh, x2: bx + bodyW, y2: by + bh, stroke: steel, strokeWidth: ICO.sw }));
-      if (kind === "opentop") {
-        els.push(/* @__PURE__ */ React.createElement("line", { key: "eT", x1: bx, y1: by, x2: bx + bodyW, y2: by, stroke: steel, strokeWidth: ICO.sw, strokeDasharray: "3 2.5" }));
-        [0.28, 0.55, 0.82].forEach((f, i) => els.push(/* @__PURE__ */ React.createElement("line", { key: "tk" + i, x1: bx + bodyW * f, y1: by, x2: bx + bodyW * f, y2: by - 3, stroke: steel, strokeWidth: ICO.sw })));
-      } else {
-        els.push(/* @__PURE__ */ React.createElement("line", { key: "eT", x1: bx, y1: by, x2: bx + bodyW, y2: by, stroke: steel, strokeWidth: ICO.sw }));
-        const ridges = Math.max(6, Math.round(length / 60));
-        for (let k = 1; k < ridges; k++) { const x = bx + bodyW * k / ridges; els.push(/* @__PURE__ */ React.createElement("line", { key: "r" + k, x1: x, y1: by + 3, x2: x, y2: by + bh - 3, stroke: line, strokeOpacity: on ? 0.5 : 0.32, strokeWidth: ICO.sw })); }
-      }
-      els.push(/* @__PURE__ */ React.createElement("rect", { key: "dr", x: bx + bodyW, y: by, width: doorW, height: bh, fill: on ? "#0b1f33" : "#161D27", stroke: steel, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("line", { key: "d1", x1: bx + bodyW + doorW * 0.4, y1: by + 3, x2: bx + bodyW + doorW * 0.4, y2: by + bh - 3, stroke: line, strokeWidth: ICO.sw }));
-      els.push(/* @__PURE__ */ React.createElement("line", { key: "d2", x1: bx + bodyW + doorW * 0.66, y1: by + 3, x2: bx + bodyW + doorW * 0.66, y2: by + bh - 3, stroke: line, strokeWidth: ICO.sw }));
-    }
-    return /* @__PURE__ */ React.createElement("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", style: { display: "block" } }, els, cc(bx - 1, by - 1, "c1"), cc(bx + bw - 3.5, by - 1, "c2"), cc(bx - 1, by + bh - 3.5, "c3"), cc(bx + bw - 3.5, by + bh - 3.5, "c4"));
+  // 2C (Jareks Wahl, 29.11.26): statt einer Zeichnung das Kuerzel, das auf der Buchung steht --
+  // gross die Laenge, darunter die Bauart (GP, HC, OT, FR, PF, RF); bei eigenen Massen und bei
+  // Fahrzeugen die Laenge in Metern. Die Zeichnung davor (dunkler Kasten mit Rippen) wirkte im
+  // hellen Thema wie ein Fremdkoerper.
+  var KUERZEL = { opentop: "OT", flatrack: "FR", platform: "PF", reefer: "RF" };
+  function TypKuerzel({ gross, klein }) {
+    return /* @__PURE__ */ React.createElement("div", { style: { width: 84, height: 52, flexShrink: 0, borderRadius: R.s, background: hexA(C.accent, 0.1), color: C.accText, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1 } },
+      /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: NUMS.m, fontWeight: FW.bold, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" } }, gross),
+      klein ? /* @__PURE__ */ React.createElement("span", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.bold, letterSpacing: "0.08em", marginTop: SP.xs } }, klein) : null);
   }
-  // Dreistufige Container-Auswahl (Typ -> Laenge -> Hoehe) + Summary + "Maße anpassen".
+  // Container-Auswahl: eine Reihe Groessen + "Weitere Container" (1A, 29.11.26), Zusammenfassung, "Masse anpassen".
   // Ruft weiterhin applyPreset(key)/setCont auf -> ?p=-Vertrag unveraendert.
   function ContainerPicker({ preset, applyPreset, container, setCont, T, carrier, pickCarrier, unit }) {
     const uf = laengeF(unit);
@@ -8572,11 +8543,17 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       key: preset, custom: false
     } : { kind: "dry", len: null, hv: null, key: null, custom: true };
     const [adjOpen, setAdjOpen] = useState(cur.custom);
+    // 1A (Jareks Wahl, 29.11.26): die vier Groessen, mit denen fast alles gebucht wird (89 % der
+    // Rechnungen in 30 Tagen: 20' GP, 40' GP, 40' HC), stehen in EINER Reihe. Alles andere
+    // klappt unter "Weitere Container" auf -- und steht offen, wenn gerade so einer gewaehlt ist.
+    const HAUPT = ["20' GP", "40' GP", "40' HC", "45' HC"].filter((k) => PRESETS[k]);
+    const hauptName = (k) => k.replace("'", "\u2032").replace(" GP", "");
+    const [mehrOpen, setMehrOpen] = useState(cur.custom || !HAUPT.includes(cur.key));
     // Der Container wird einmal je Plan gewaehlt, die Ladung dreissigmal bearbeitet. Deshalb steht
     // hier normalerweise nur die Zusammenfassung; die Auswahlreihen kommen auf Klick zurueck und
     // bleiben offen, bis man sie schliesst – nichts klappt von selbst zu, waehrend man arbeitet.
     const [setupOpen, setSetupOpen] = useState(false);
-    const LAB = KIND_LABEL(T), SUB = KIND_SUB(T), MET = KIND_META(T);
+    const LAB = KIND_LABEL(T), MET = KIND_META(T);
     const lensOf = (k) => Object.keys(PICK[k].lens).sort((a, b) => parseInt(a) - parseInt(b));
     const resolve = (k, L, hv) => {
       const slot = PICK[k].lens[L];
@@ -8586,15 +8563,16 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     };
     const pickKind = (k) => { const ls = lensOf(k); const L = ls.includes(cur.len) ? cur.len : ls.includes("40'") ? "40'" : ls[0]; applyPreset(resolve(k, L, cur.hv || "HC")); };
     const pickLen = (L) => applyPreset(resolve(cur.kind, L, cur.hv || "HC"));
-    const pickHv = (hv) => applyPreset(resolve("dry", cur.len, hv));
     // flexWrap: mit Reefer sind es jetzt fuenf Typ-Kacheln - bei "flex:1 + nowrap" in einer
     // Reihe reicht die Breite auf schmalen/mittleren Viewports nicht mehr, die Reihe lief ueber
     // den Rand hinaus und die letzte(n) Kachel(n) wurden abgeschnitten (nicht klickbar). Bricht
     // jetzt sauber auf eine zweite Zeile um, sobald der Platz nicht reicht.
     const segGrid = (n) => ({ display: "grid", gridTemplateColumns: `repeat(${Math.min(n, 3)}, 1fr)`, gap: SP.xs, background: C.field, borderRadius: R.s, padding: SP.xs, flex: 1 });
+    // Die Groessen-Reihe hat so viele Spalten wie Groessen (vier) -- sie bricht nicht um.
+    const segReihe = (n) => ({ ...segGrid(n), gridTemplateColumns: `repeat(${n}, 1fr)` });
     const segRow = { display: "flex", alignItems: "center", gap: SP.m, marginBottom: SP.s };
     const segKey = { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, color: C.faint, width: 48, flexShrink: 0 };
-    const pill = (on, dis) => ({ flex: 1, border: 0, cursor: dis ? "not-allowed" : "pointer", lineHeight: 1.15, background: on ? hexA(C.accent, 0.22) : "transparent", color: on ? C.accText : C.faint, fontFamily: SANS, fontWeight: FW.bold, fontSize: FS.body, padding: `${SP.s}px ${SP.xs}px`, borderRadius: R.s, transition: ".18s", opacity: dis ? 0.3 : 1, whiteSpace: "nowrap" });
+    const pill = (on, dis) => ({ flex: 1, border: 0, cursor: dis ? "not-allowed" : "pointer", lineHeight: 1.15, background: on ? C.surface : "transparent", color: on ? C.text : C.dim, boxShadow: on ? `inset 0 0 0 1.5px ${C.accent}` : "none", fontFamily: SANS, fontWeight: FW.bold, fontSize: FS.body, padding: `${SP.s}px ${SP.xs}px`, borderRadius: R.s, transition: ".18s", opacity: dis ? 0.3 : 1, whiteSpace: "nowrap" });
     const sub = (on) => ({ display: "block", fontFamily: SANS, fontWeight: FW.label, fontSize: FS.label, color: on ? C.accText : C.faint, marginTop: 4 });
     const Pill = (key, on, dis, label, subtxt, fn) => /* @__PURE__ */ React.createElement("button", { key, onClick: dis ? void 0 : fn, disabled: dis, style: pill(on, dis) }, label, subtxt);
     // Mit Reederei-Wahl zeigt die Karte deren Masse. Sonst stuenden hier ISO-Werte, waehrend
@@ -8634,9 +8612,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         /* @__PURE__ */ React.createElement(SectionTitle, { noMargin: true }, T.container),
         /* @__PURE__ */ React.createElement("span", { className: "h-px flex-1", style: { background: `linear-gradient(90deg,${C.line},transparent)` } }),
         /* @__PURE__ */ React.createElement(Btn, { size: "s", variant: setupOpen ? "accent" : "ghost", onClick: () => setSetupOpen((o) => !o) }, setupOpen ? T.ctDone : T.ctChange)),
-      setupOpen && /* @__PURE__ */ React.createElement("div", { style: segRow }, /* @__PURE__ */ React.createElement("span", { style: segKey }, T.ctType), /* @__PURE__ */ React.createElement("div", { style: segGrid(KINDS_PRESENT.length + 1) }, KINDS_PRESENT.map((k) => Pill(k, cur.kind === k && !cur.custom, false, LAB[k], /* @__PURE__ */ React.createElement("small", { style: sub(cur.kind === k && !cur.custom) }, SUB[k]), () => pickKind(k))).concat([Pill("custom", cur.custom, false, T.ctCustom, /* @__PURE__ */ React.createElement("small", { style: sub(cur.custom) }, T.ctCustomSub), () => { applyPreset("Custom"); setAdjOpen(true); })]))),
-      setupOpen && /* @__PURE__ */ React.createElement("div", { style: segRow }, /* @__PURE__ */ React.createElement("span", { style: segKey }, T.len), /* @__PURE__ */ React.createElement("div", { style: segGrid(lengths.length) }, lengths.map((L) => Pill(L, cur.len === L, false, L, /* @__PURE__ */ React.createElement("small", { style: sub(cur.len === L) }, L.replace("'", "") + " " + T.ftUnit), () => pickLen(L))))),
-      setupOpen && dryLen ? /* @__PURE__ */ React.createElement("div", { style: segRow }, /* @__PURE__ */ React.createElement("span", { style: segKey }, T.ctHeight), /* @__PURE__ */ React.createElement("div", { style: segGrid(2) }, [["GP", T.ctStandard, "239 cm"], ["HC", T.ctHighCube, "270 cm"]].map(([v, lbl, cm]) => { const dis = !!cur.len && !(PICK.dry.lens[cur.len] && PICK.dry.lens[cur.len][v]); return Pill(v, cur.hv === v && !dis, dis, lbl, /* @__PURE__ */ React.createElement("small", { style: sub(cur.hv === v && !dis) }, dis ? "—" : cm), () => pickHv(v)); }))) : null,
+      setupOpen && /* @__PURE__ */ React.createElement("div", { style: { ...segReihe(HAUPT.length), marginBottom: SP.s } }, HAUPT.map((k) => Pill(k, cur.key === k && !cur.custom, false, hauptName(k), null, () => applyPreset(k)))),
+      setupOpen && /* @__PURE__ */ React.createElement("button", { onClick: () => setMehrOpen((o) => !o), "aria-expanded": mehrOpen, style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: SP.s, background: C.field, border: 0, borderRadius: R.s, padding: `${SP.s}px ${SP.m}px`, cursor: "pointer", color: C.dim, fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, marginBottom: SP.s } }, /* @__PURE__ */ React.createElement("span", null, T.ctMore), /* @__PURE__ */ React.createElement("span", { style: { transform: mehrOpen ? "rotate(180deg)" : "none", transition: "transform .2s", fontSize: FS.label } }, "\u25BE")),
+      setupOpen && mehrOpen ? /* @__PURE__ */ React.createElement("div", { style: { ...segGrid(KINDS_PRESENT.length + 1), marginBottom: SP.s } }, [Pill("20' HC", cur.key === "20' HC", !PRESETS["20' HC"], "20\u2032 HC", null, () => applyPreset("20' HC"))].concat(KINDS_PRESENT.filter((k) => k !== "dry").map((k) => Pill(k, cur.kind === k && !cur.custom, false, LAB[k], null, () => pickKind(k)))).concat([Pill("custom", cur.custom, false, T.ctCustom, null, () => { applyPreset("Custom"); setAdjOpen(true); })])) : null,
+      setupOpen && mehrOpen && !cur.custom && cur.kind !== "dry" && lengths.length > 1 ? /* @__PURE__ */ React.createElement("div", { style: { ...segReihe(lengths.length), marginBottom: SP.s } }, lengths.map((L) => Pill(L, cur.len === L, false, L.replace("'", "\u2032"), null, () => pickLen(L)))) : null,
       carrierRow ? /* @__PURE__ */ React.createElement("div", { style: segRow }, /* @__PURE__ */ React.createElement("span", { style: segKey }, T.ctCarrier), /* @__PURE__ */ React.createElement(
         "select",
         { value: carrier, onChange: (e) => pickCarrier(e.target.value), title: T.ctCarrier, style: { flex: 1, height: SP.xxl + SP.xs, padding: `0 ${SP.m}px`, borderRadius: R.s, cursor: "pointer", outline: "none", border: 0, background: carrier ? hexA(C.accent, 0.14) : C.field, color: carrier ? C.accText : C.dim, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.semi, transition: ".18s" } },
@@ -8644,7 +8623,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         Object.keys(CARRIERS).map((cn) => /* @__PURE__ */ React.createElement("option", { key: cn, value: cn }, cn))
       )) : null,
       /* @__PURE__ */ React.createElement("div", { style: { marginTop: SP.m, background: C.surface, borderRadius: R.l, padding: SP.l } },
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: SP.l } }, /* @__PURE__ */ React.createElement("div", { style: { width: 100, flexShrink: 0 } }, /* @__PURE__ */ React.createElement(ContainerGlyph, { length: num(P.l), on: true, kind: cur.custom ? "dry" : cur.kind })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.02em", color: C.text } }, name), metaTxt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.teal, marginTop: 4 } }, metaTxt) : null)),
+        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: SP.l } }, /* @__PURE__ */ React.createElement(TypKuerzel, cur.custom ? { gross: nf(num(P.l) / 100, 1), klein: "m" } : { gross: (cur.len || "").replace("'", "\u2032"), klein: KUERZEL[cur.kind] || (cur.hv === "HC" || cur.key === "45' HC" ? "HC" : "GP") }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.02em", color: C.text } }, name), metaTxt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.teal, marginTop: 4 } }, metaTxt) : null)),
         /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 0, marginTop: SP.l, paddingTop: SP.m, borderTop: `1px solid ${C.line}` } }, stats.map((el, i) => /* @__PURE__ */ React.createElement("div", { key: i, style: { borderLeft: i ? `1px solid ${C.line}` : "none", paddingLeft: i ? SP.m : 0 } }, el))),
         carrierNote ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, lineHeight: 1.45, color: carrierMissing ? C.warn : C.faint, marginTop: SP.m, paddingTop: SP.m, borderTop: `1px solid ${C.line}` } },
           carrierNote,
@@ -8685,7 +8664,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         return kachel(vn, on, VEHICLE_LABEL(T)[vn] || vn, vldm + " m", () => applyPreset(vn));
       }).concat([kachel("__custom", !known, T.ctCustom, T.ctCustomSub, () => { applyPreset("Custom"); setAdjOpen(true); })])),
       /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, borderRadius: R.l, padding: SP.l } },
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: SP.l } }, /* @__PURE__ */ React.createElement("div", { style: { width: 100, flexShrink: 0 } }, /* @__PURE__ */ React.createElement(ContainerGlyph, { length: num(P.l), on: true, kind: "dry" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.01em", color: C.text } }, name), metaTxt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.teal, marginTop: 4 } }, metaTxt) : null)),
+        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: SP.l } }, /* @__PURE__ */ React.createElement(TypKuerzel, { gross: nf(num(container.l) / 100, 1), klein: "m" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.01em", color: C.text } }, name), metaTxt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.teal, marginTop: 4 } }, metaTxt) : null)),
         /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}` } }, stats)),
       /* @__PURE__ */ React.createElement("div", { style: { marginTop: SP.m } },
         /* @__PURE__ */ React.createElement("button", { onClick: () => setAdjOpen((o) => !o), style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: SP.s, background: adjOpen ? hexA(AC, 0.12) : C.field, border: 0, borderRadius: R.s, padding: `${SP.s}px ${SP.m}px`, cursor: "pointer", color: adjOpen ? C.accText : C.dim, fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, transition: ".18s" } }, /* @__PURE__ */ React.createElement("span", null, T.ctAdjust), /* @__PURE__ */ React.createElement("span", { style: { transform: adjOpen ? "rotate(180deg)" : "none", transition: "transform .2s", fontSize: FS.label } }, "▾")),

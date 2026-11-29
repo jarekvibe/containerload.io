@@ -27,13 +27,21 @@ const zaehle = (name) => {
 };
 
 test("die Containertypen fuellen ihre Rasterreihen", () => {
-  // KINDS_PRESENT + eine Kachel "eigene Masse"
+  // Seit 29.11.26 (Jareks Wahl "1A"): oben EINE Reihe mit den vier Groessen (eine Spalte je
+  // Groesse, bricht nicht um), darunter "Weitere Container" als Raster zu drei:
+  // 20' HC + die Bauarten ausser Standard + eine Kachel "eigene Masse".
   const kinds = (app.match(/var KIND_ORDER = \[([^\]]*)\]/) || [])[1];
   assert.ok(kinds, "KIND_ORDER nicht gefunden");
-  const n = kinds.split(",").filter((x) => x.trim()).length + 1;
+  const bauarten = kinds.split(",").map((x) => x.trim()).filter(Boolean);
+  assert.ok(bauarten.includes('"dry"'), "KIND_ORDER kennt den Standardcontainer nicht mehr");
+  const n = 1 + (bauarten.length - 1) + 1;
   assert.strictEqual(n % 3, 0,
-    `${n} Kacheln (${n - 1} Typen + "eigene Masse") gehen bei 3 Spalten nicht auf — ` +
+    `${n} Kacheln unter "Weitere Container" (20' HC, ${bauarten.length - 1} Bauarten, "eigene Masse") gehen bei 3 Spalten nicht auf — ` +
     "die letzte Reihe bliebe angebrochen. Entweder eine Kachel dazu oder die Spaltenzahl aendern.");
+  const haupt = (app.match(/const HAUPT = \[([^\]]*)\]/) || [])[1];
+  assert.ok(haupt && haupt.split(",").length === 4, "die Groessen-Reihe hat nicht genau vier Groessen");
+  assert.ok(/const segReihe = \(n\) => \(\{ \.\.\.segGrid\(n\), gridTemplateColumns: `repeat\(\$\{n\}, 1fr\)` \}\);/.test(app), "die Groessen-Reihe ist kein Raster mit einer Spalte je Groesse");
+  assert.ok(app.includes("React.createElement(\"div\", { style: { ...segReihe(HAUPT.length), marginBottom: SP.s } }, HAUPT.map("), "die Groessen stehen nicht in der Reihe");
 });
 
 test("die Fahrzeuge fuellen ihre Rasterreihen", () => {
