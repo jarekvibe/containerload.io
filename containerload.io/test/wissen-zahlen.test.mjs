@@ -59,7 +59,12 @@ const FAELLE = [
   // beide Containerlaengen -- quadratisch, deshalb schlicht Reihen zu je zwei.
   ["paletten-1100x1100-container.html", "1100er-Paletten im 20'", "20' GP", [110, 110], 10],
   ["paletten-1100x1100-container.html", "1100er-Paletten im 40'", "40' GP", [110, 110], 20],
-  ["paletten-1100x1100-container.html", "1100er-Paletten im 45' HC", "45' HC", [110, 110], 24]
+  ["paletten-1100x1100-container.html", "1100er-Paletten im 45' HC", "45' HC", [110, 110], 24],
+  // Die Chemiepaletten CP1-CP9 (03.12.26): die gefragte CP3 (1140 x 1140) -- dieselbe Zahl fuer CP8/CP9.
+  // Die ganze Tabelle der Seite rechnet test/cp-paletten.test.mjs nach.
+  ["cp-paletten-container.html", "CP3-Paletten im 20'", "20' GP", [114, 114], 10],
+  ["cp-paletten-container.html", "CP3-Paletten im 40'", "40' GP", [114, 114], 20],
+  ["cp-paletten-container.html", "CP3-Paletten im 45' HC", "45' HC", [114, 114], 22]
 ];
 
 test("die genannten Stellzahlen stimmen mit dem Packer ueberein", () => {
@@ -95,7 +100,10 @@ const EN_FAELLE = [
   ["pallets-40ft-container.html", "US pallets in 40'", "40' GP", [121.92, 101.6], 20],
   ["pallets-1100x1100-container.html", "1100 pallets in 20'", "20' GP", [110, 110], 10],
   ["pallets-1100x1100-container.html", "1100 pallets in 40'", "40' GP", [110, 110], 20],
-  ["pallets-1100x1100-container.html", "1100 pallets in 45' HC", "45' HC", [110, 110], 24]
+  ["pallets-1100x1100-container.html", "1100 pallets in 45' HC", "45' HC", [110, 110], 24],
+  ["cp-pallets-container.html", "CP3 pallets in 20'", "20' GP", [114, 114], 10],
+  ["cp-pallets-container.html", "CP3 pallets in 40'", "40' GP", [114, 114], 20],
+  ["cp-pallets-container.html", "CP3 pallets in 45' HC", "45' HC", [114, 114], 22]
 ];
 
 test("die englische Fassung nennt dieselben gerechneten Zahlen", () => {
@@ -113,7 +121,7 @@ test("die Beispielladung hinter dem Knopf passt zur genannten Zahl", () => {
     "loading-metre-calculator.html": 34, "ibc-totes-container.html": 9,
     "drums-container.html": 27, "big-bags-container.html": 12,
     "pallets-20ft-container.html": 9, "pallets-40ft-container.html": 20,
-    "pallets-1100x1100-container.html": 10 };
+    "pallets-1100x1100-container.html": 10, "cp-pallets-container.html": 10 };
   for (const [datei, menge] of Object.entries(erwartet)) {
     const m = enSeite(datei).match(/href="\/app\?lang=en&q=([^"]+)"/);
     assert.ok(m, `${datei}: kein ?q=-Link`);
@@ -230,6 +238,8 @@ const AUSBAU = [
   ["us-paletten-40-fuss-container.html", "pallets-40ft-container.html", "40' GP", [121.92, 101.6], 20, 18, 40, true],
   // quadratisch: Drehen aendert nichts (die Seite sagt es), die Draufsicht kennt kein Quer
   ["paletten-1100x1100-container.html", "pallets-1100x1100-container.html", "20' GP", [110, 110], 10, null, 20, false],
+  // CP3 1140 x 1140: ebenfalls quadratisch
+  ["cp-paletten-container.html", "cp-pallets-container.html", "20' GP", [114, 114], 10, null, 20, false],
 ];
 
 test("Warum- und Stapelzahlen: nachgerechnet, und auf beiden Sprachfassungen", () => {
@@ -279,7 +289,8 @@ test("die neuen Passt-rein-Paare haengen im Netz: Sitemap, Uebersichten, GUIDE, 
     ["big-bags-container", "big-bags-container"],
     ["us-paletten-20-fuss-container", "pallets-20ft-container"],
     ["us-paletten-40-fuss-container", "pallets-40ft-container"],
-    ["paletten-1100x1100-container", "pallets-1100x1100-container"]];
+    ["paletten-1100x1100-container", "pallets-1100x1100-container"],
+    ["cp-paletten-container", "cp-pallets-container"]];
   const sm = fs.readFileSync(path.join(dir, "..", "sitemap.xml"), "utf8");
   const start = fs.readFileSync(path.join(dir, "..", "index.html"), "utf8");
   for (const [de, en] of PAARE) {
