@@ -33,9 +33,13 @@ const SEITEN = [
   { f: "ratgeber/us-paletten-20-fuss-container.html", zahl: true },
   { f: "ratgeber/us-paletten-40-fuss-container.html", zahl: true },
   { f: "ratgeber/paletten-1100x1100-container.html", zahl: true },
+  // Frage-Titel wie der Palettenrechner (Platz 1 bei Google, 03.12.26): die Antwort (CP3: 10 / 20)
+  // steht in der Beschreibung -- die Lehre der Volumen-Seite, Titel mit der ganzen Antwort holen keine Klicks.
+  { f: "ratgeber/cp-paletten-container.html", zahl: false },
   { f: "en/guide/pallets-20ft-container.html", zahl: true },
   { f: "en/guide/pallets-40ft-container.html", zahl: true },
   { f: "en/guide/pallets-1100x1100-container.html", zahl: true },
+  { f: "en/guide/cp-pallets-container.html", zahl: false },
   { f: "ratgeber/open-top-container-masse.html", zahl: true },
   { f: "ratgeber/flat-rack-container-masse.html", zahl: true },
   { f: "ratgeber/reefer-container-masse.html", zahl: true },
