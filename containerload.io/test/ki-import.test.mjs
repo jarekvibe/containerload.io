@@ -607,7 +607,10 @@ test("Stevie hat Gesicht, Namen und einen Platz auf der Flaeche", () => {
   assert.match(app, /const stevieLauncher = !chatOffen && !EMBEDDED;/, "der Launcher-Schalter fehlt oder haengt falsch");
   // Seit Phase 2 rechnet der Ausweich-Abstand vom Buehnen-Boden aus: ueber der Glasleiste
   // (wide: 128) bzw. ueber dem Bildrand (16), plus 72 wenn ein Banner spricht.
-  assert.match(app, /bottom: buehneUnten \+ \(stevieHoch \? 72 : 0\)/, "der Launcher weicht den Bannern nicht aus");
+  assert.match(app, /bottom: buehneUnten \+ \(stevieHoch \? untenHoch : 0\)/, "der Launcher weicht den Bannern nicht aus");
+  // ... und zwar um die gemessene Hoehe des Banners, mindestens 72 px: auf dem Telefon ist der
+  // Teilen-Hinweis bis zu vier Zeilen hoch (gemessen 10.12.26).
+  assert.match(app, /const untenHoch = untenMass \+ SP\.s > 72 \? untenMass \+ SP\.s : 72;/, "der Launcher rueckt nicht um die Hoehe des Banners");
   assert.match(app, /stevieLauncher && \/\* @__PURE__ \*\/ React\.createElement\("button"/, "der Launcher-Knopf fehlt im Bild");
   // Entdeckt-Zaehler: beide Wege zaehlen dasselbe Ereignis (zaehl dedupliziert selbst).
   assert.equal(app.split('zaehl("stevie-geoeffnet")').length - 1, 2, "beide Oeffnen-Wege zaehlen stevie-geoeffnet");
