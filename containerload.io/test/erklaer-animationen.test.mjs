@@ -26,9 +26,16 @@ test("Kran-Sequenz: auf Abruf, hoechstes Stueck, Original bleibt exakt stehen", 
   // Der Knopf sitzt an der Ueberhoehe-Karte und zaehlt.
   assert.ok(roh.includes('zaehl("oog-ansehen"); setOogKino((k) => k + 1);'),
     "der Knopf an der Ueberhoehe-Karte fehlt oder zaehlt nicht");
-  // Ziel ist das HOECHSTE Stueck -- genau das, um das es bei Ueberhoehe geht.
+  // Ziel ist das Stueck, das am weitesten UEBERSTEHT (Breite, Laenge, Hoehe ueber dem Deck) --
+  // es ist der Grund fuer die Karte. Gemeldet (10.12.26, 40' Flat Rack): vorher hob der Kran
+  // stur das hoechste Stueck, und das war ein gewoehnliches Packstueck. Steht nichts ueber,
+  // bleibt es beim hoechsten.
   assert.ok(eff.includes("const top = b.cy + b.sy / 2;") && eff.includes("top > ziel.top"),
-    "die Sequenz sucht nicht das hoechste Stueck");
+    "die Sequenz faellt nicht auf das hoechste Stueck zurueck");
+  assert.ok(eff.includes("const deck = cg.userData.deck;") && eff.includes("ue > ziel.ue"),
+    "die Sequenz sucht nicht das Stueck mit dem groessten Ueberstand");
+  assert.ok(roh.includes("cg.userData = { slot: ci, boxMeshes, deck: { l: d.CL, w: d.CW, h: d.CH },"),
+    "die Slot-Gruppe traegt die Deckmasse nicht");
   // Es fliegt ein Klon; das Original wird geschrumpft und am Ende WIEDERHERGESTELLT
   // (instanz(true) im Aufraeumen) -- die Rechnung selbst bleibt unangetastet.
   assert.ok(eff.includes("instanz(false);") && /const weg = \(\) => \{[\s\S]*?instanz\(true\);\n\s*\};/.test(eff),

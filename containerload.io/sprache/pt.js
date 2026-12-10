@@ -404,7 +404,7 @@
         recTooBig: function (i) { return e(F, null, "«", i, "» é maior que qualquer contêiner padrão."); },
         recTooHeavy: function (i) { return e(F, null, "«", i, "» ultrapassa a carga útil de todos os contêineres padrão."); },
         recVehicles: function (n, name) { return e(F, null, "Não cabe em um só veículo: você precisa de aprox. ", e("b", { style: { color: C.warnSoft } }, n + "× " + name), "."); },
-        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), " itens não cabem."); },
+        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), n === 1 ? " item não cabe." : " itens não cabem."); },
         manualTitle: "Estiva manual",
         manualSub: "Coloque você cada item: a altura se calcula sozinha (nada fica flutuando).",
         manualToggleOn: "Iniciar o modo manual",

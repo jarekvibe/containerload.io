@@ -400,7 +400,7 @@
         recTooBig: function (i) { return e(F, null, "«", i, "» es más grande que cualquier contenedor estándar."); },
         recTooHeavy: function (i) { return e(F, null, "«", i, "» supera la carga útil de todos los contenedores estándar."); },
         recVehicles: function (n, name) { return e(F, null, "No cabe en un solo vehículo: necesitas aprox. ", e("b", { style: { color: C.warnSoft } }, n + "\xD7 " + name), "."); },
-        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), " bultos no caben."); },
+        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), n === 1 ? " bulto no cabe." : " bultos no caben."); },
         manualTitle: "Estiba manual",
         manualSub: "Coloca tú cada bulto: la altura se calcula sola (nada queda flotando).",
         manualToggleOn: "Empezar el modo manual",
