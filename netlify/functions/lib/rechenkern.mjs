@@ -1526,6 +1526,30 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
       box.z + box.dz <= num(container.w) + 1e-6 &&
       box.y + box.dy <= num(container.h) + 1e-6;
   }
+  // Darf ein Stueck SO auf diesem Container liegen? Fuer den Trockencontainer (und den Reefer)
+  // dasselbe wie withinBounds. Beim Special Equipment ist es die Regel, nach der der Packer
+  // das Uebermass legt (placeOversize): in OFFENEN Richtungen darf ein Stueck ueberstehen,
+  // muss aber auf dem Deck liegen (Schwerpunkt ueber dem Deck, mindestens die Haelfte der
+  // Standflaeche); uebers offene Dach ragen darf, was auf dem Deck steht, gestapelt wird bis
+  // zum Huellmass. Gemeldet (10.12.26): im manuellen Modus liess sich auf dem Flat Rack kein
+  // ueberbreites Stueck setzen -- und "Aus dem Automaten" warf die ueberbreiten wieder weg.
+  function imRahmen(container, b) {
+    const kind = container.kind || "dry";
+    if (kind === "dry") return withinBounds(container, b);
+    const pan = panelsFor(kind);
+    const CL = num(container.l), CW = num(container.w), CH = num(container.h), T = 1e-6;
+    const innenX = b.x >= -T && b.x + b.dx <= CL + T, innenZ = b.z >= -T && b.z + b.dz <= CW + T;
+    if (!innenX && pan.ends || !innenZ && pan.sides || b.y < -T) return false;
+    if (!innenX || !innenZ) {
+      const ox = Math.max(0, Math.min(b.x + b.dx, CL) - Math.max(b.x, 0));
+      const oz = Math.max(0, Math.min(b.z + b.dz, CW) - Math.max(b.z, 0));
+      const mx = b.x + b.dx / 2, mz = b.z + b.dz / 2;
+      if (ox * oz < 0.5 * b.dx * b.dz - T || mx < -T || mx > CL + T || mz < -T || mz > CW + T) return false;
+    }
+    if (b.y + b.dy <= CH + T) return true;
+    if (pan.roof) return false;
+    return b.y <= T || b.y + b.dy <= (container.gauge ? num(container.gauge.h) : CH) + T;
+  }
   // Kandidaten-Auflagehoehen = Boden + alle Oberkanten, die die x/z-Grundflaeche ueberhaupt
   // beruehren; die niedrigste davon mit ausreichender Auflage (und ohne 3D-Ueberlappung) gewinnt.
   function dropHeight(px, pz, dx, dz, dy, placed) {
@@ -1629,15 +1653,23 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
     const dx = rotated ? w : l, dz = rotated ? l : w, dy = h;
     if (dx <= 0 || dz <= 0 || dy <= 0) return { ok: false, reason: "dims" };
     const CL = num(container.l), CW = num(container.w);
-    if (dx > CL + 1e-6 || dz > CW + 1e-6) return { ok: false, reason: "toobig" };
-    px = Math.max(0, Math.min(px, CL - dx));
-    pz = Math.max(0, Math.min(pz, CW - dz));
+    // Wohin der Griff darf: aufs Deck. In einer OFFENEN Richtung darf ein Stueck, das dort
+    // groesser ist als das Deck, ueberstehen -- es ueberdeckt das Deck dann ganz, wie der
+    // Packer es legt (Flat Rack: die Seiten, Platform: auch die Stirn). Was aufs Deck passt,
+    // bleibt drauf.
+    const kind = container.kind || "dry";
+    const pan = kind === "dry" ? null : panelsFor(kind);
+    const spanne = (d, M, offen) => d <= M + 1e-6 ? [0, M - d] : offen ? [M - d, 0] : null;
+    const sx = spanne(dx, CL, !!pan && !pan.ends), sz = spanne(dz, CW, !!pan && !pan.sides);
+    if (!sx || !sz) return { ok: false, reason: "toobig" };
+    px = Math.max(sx[0], Math.min(px, sx[1]));
+    pz = Math.max(sz[0], Math.min(pz, sz[1]));
     const payCap = num(container.payload);
     if (payCap > 0 && weightUsed + num(item.weight) > payCap + 1e-6) return { ok: false, reason: "weight" };
     if (item.stackable === false) {
       const cand = { x: px, y: 0, z: pz, dx, dy, dz };
       if (placed.some((b) => boxesOverlap(cand, b))) return { ok: false, reason: "overlap" };
-      if (!withinBounds(container, cand)) return { ok: false, reason: "bounds" };
+      if (!imRahmen(container, cand)) return { ok: false, reason: "bounds" };
       return { ok: true, box: cand };
     }
     const y = dropHeight(px, pz, dx, dz, dy, placed);
@@ -1647,7 +1679,7 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
     const hcap = towerHLimit(px, pz, dx, dz, y, placed, cargo, item);
     if (isFinite(hcap) && y + dy > hcap + 1e-6) return { ok: false, reason: "stackheight" };
     const cand = { x: px, y, z: pz, dx, dy, dz };
-    if (!withinBounds(container, cand)) return { ok: false, reason: "bounds" };
+    if (!imRahmen(container, cand)) return { ok: false, reason: "bounds" };
     return { ok: true, box: cand };
   }
   // Wird eine bereits platzierte Kiste entfernt, verschoben oder gedreht, verlieren die Kisten
@@ -1686,7 +1718,7 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
     for (const b of placed) {
       const ti = b.cid != null ? byId.has(b.cid) ? byId.get(b.cid) : -1 : b.ti;
       const item = ti >= 0 ? (cargo || [])[ti] : null;
-      if (!item || !withinBounds(container, b)) {
+      if (!item || !imRahmen(container, b)) {
         changed = true;
         continue;
       }
@@ -2489,6 +2521,17 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   // statt sich mit anderer Ladung zu durchdringen.
   // Durch GESCHLOSSENE Huellflaechen darf nichts ragen -- das ist Stahl, kein Freiraum.
   // Ueber OFFENE Flaechen darf es das sehr wohl, genau dafuer gibt es Open Top und Flat Rack.
+  // Der Teil eines Stueckes, der IM Container liegt -- als Hindernis und Auflage fuer den
+  // Packer (opts.vorbelegt). Ein Ueberstand ueber offene Seiten ist kein Raum, in den er
+  // etwas stellen koennte; ohne den Schnitt rechnete emsPackOnce mit Kisten ausserhalb
+  // seines Containers. null, wenn nichts davon drinnen liegt.
+  function aufsDeck(b, CL, CW, CH) {
+    const x0 = Math.max(0, b.x), x1 = Math.min(CL, b.x + b.dx);
+    const z0 = Math.max(0, b.z), z1 = Math.min(CW, b.z + b.dz);
+    const y0 = Math.max(0, b.y), y1 = Math.min(CH, b.y + b.dy);
+    if (x1 - x0 <= 1e-6 || z1 - z0 <= 1e-6 || y1 - y0 <= 1e-6) return null;
+    return { ...b, x: x0, z: z0, y: y0, dx: x1 - x0, dz: z1 - z0, dy: y1 - y0 };
+  }
   function fitsPanels(c, CL, CW, panels) {
     const tol = 1e-6;
     if (panels.ends && (c.x < -tol || c.x + c.dx > CL + tol)) return false;
@@ -2624,12 +2667,14 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
       }
     });
     const masked = cargo.map((t, ti) => overTi.has(ti) ? { ...t, qty: 0 } : t);
-    const base = packCargo(Ct, masked, { ...opts, noHint: true });
-    const placed = base.placed.slice();
-    // perType muss an cargo ausgerichtet bleiben; over-Typen wurden in masked auf 0 gesetzt.
-    const perType2 = cargo.map((t, ti) => ({ loaded: base.perType[ti] ? base.perType[ti].loaded : 0, total: Math.max(0, Math.floor(num(t.qty))) }));
-    let weight = base.weight;
     const payCap = num(Ct.payload) > 0 ? num(Ct.payload) : Infinity;
+    // perType muss an cargo ausgerichtet bleiben; over-Typen wurden in masked auf 0 gesetzt.
+    const leer = () => cargo.map((t) => ({ loaded: 0, total: Math.max(0, Math.floor(num(t.qty))) }));
+    // Weg A (wie seit jeher): erst die normale Ladung, dann das Uebermass dazwischen.
+    const base = packCargo(Ct, masked, { ...opts, noHint: true });
+    let placed = base.placed.slice();
+    let perType2 = cargo.map((t, ti) => ({ loaded: base.perType[ti] ? base.perType[ti].loaded : 0, total: Math.max(0, Math.floor(num(t.qty))) }));
+    let weight = base.weight, lagenBasis = base.layers || 1;
     overUnits.forEach((u, j) => {
       const uw = num(cargo[u.ti].weight);
       if (weight + uw > payCap + 1e-6) return; // Nutzlast-Grenze: Uebermass nicht ueberladen
@@ -2639,13 +2684,44 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
       perType2[u.ti].loaded++;
       weight += uw;
     });
+    // Weg B: ERST das Uebermass, dann die normale Ladung drumherum (opts.vorbelegt).
+    // Gemeldet (10.12.26, 40' Flat Rack, mit Bild): die ueberbreiten Stuecke blieben
+    // unverladen, obwohl der Flat Rack gewaehlt war -- Weg A hatte die uebrige Ladung ueber
+    // die ganze Decklaenge verteilt, und fuer ein Stueck, das die VOLLE Breite braucht, war
+    // nirgends mehr ein Abschnitt frei. Ein ueberbreites Stueck kann
+    // nur dort stehen, wo quer nichts anderes steht; die normale Ladung kann fast ueberall
+    // stehen. Wer weniger Wahl hat, waehlt zuerst.
+    // B wird nur genommen, wenn es MEHR verlaedt (bei Gleichstand: mehr Volumen) -- so
+    // bleibt jedes bisherige Ergebnis, das schon alles unterbrachte, Kiste fuer Kiste gleich.
+    if (overUnits.length) {
+      const vor = [], perB = leer();
+      let kgB = 0;
+      overUnits.forEach((u, j) => {
+        const uw = num(cargo[u.ti].weight);
+        if (kgB + uw > payCap + 1e-6) return;
+        const box = placeOversize(u, Ct, panels, forceCentered, j, overUnits.length, vor);
+        if (!box) return;
+        vor.push({ ti: u.ti, x: box.x, y: box.y, z: box.z, dx: box.dx, dy: box.dy, dz: box.dz });
+        perB[u.ti].loaded++;
+        kgB += uw;
+      });
+      // Fuer den Packer ist ein Uebermass-Stueck nur, was davon IM Container liegt: der
+      // Ueberstand ist kein Raum, in den er etwas stellen koennte (aufsDeck).
+      const rest = packCargo(Ct, masked, { ...opts, noHint: true, vorbelegt: vor.map((b) => aufsDeck(b, CL, CW, CH)).filter(Boolean) });
+      rest.perType.forEach((p, ti) => { if (perB[ti]) perB[ti].loaded += p.loaded; });
+      const placedB = vor.concat(rest.placed);
+      const vol = (ps) => ps.reduce((s, p) => s + p.dx * p.dy * p.dz, 0);
+      if (placedB.length > placed.length || placedB.length === placed.length && vol(placedB) > vol(placed) + 1) {
+        placed = placedB; perType2 = perB; weight = kgB + rest.weight; lagenBasis = rest.layers || 1;
+      }
+    }
     const contVol = CL * CW * CH / 1e6;
     let usedVol = 0;
     placed.forEach((p) => usedVol += p.dx * p.dy * p.dz / 1e6);
     const totalBoxes = cargo.reduce((s, t) => s + Math.max(0, Math.floor(num(t.qty))), 0);
     // Lagen zaehlen die tatsaechlichen Hoehenstufen mit: seit Uebermass-Stuecke stapeln duerfen,
     // haette "1 Lage" bei zwei uebereinander liegenden Kisten schlicht nicht gestimmt.
-    return { placed, perType: perType2, contVol, usedVol, util: contVol > 0 ? usedVol / contVol * 100 : 0, weight, boxes: placed.length, totalBoxes, layers: Math.max(base.layers || 1, new Set(placed.map((p) => p.y)).size), single: false, rotHint: false, rotHintAll: false };
+    return { placed, perType: perType2, contVol, usedVol, util: contVol > 0 ? usedVol / contVol * 100 : 0, weight, boxes: placed.length, totalBoxes, layers: Math.max(lagenBasis, new Set(placed.map((p) => p.y)).size), single: false, rotHint: false, rotHintAll: false };
   }
   // Bildet ein Stueck, das in keinen Standard passt, auf den passenden Special-Typ ab.
   // Entscheidend: der Typ muss das Stueck PHYSISCH tragen koennen – in GESCHLOSSENEN
@@ -3328,7 +3404,15 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
         const ov = overrides && overrides[slot];
         const manual = ov && PRESETS[ov];
         let pick = manual ? { name: ov, p: applyCarrier(PRESETS[ov], carrier, ov) } : autoFollow(remaining, totRem);
-        let rr = slotPacken(pick.p, remaining, slot, pins, OPT, sortenrein);
+        // Ein von Hand gewaehlter Folgecontainer kann Special Equipment sein (Auto waehlt nie
+        // eins). Dann packt ihn packKind wie den ersten -- ueber slotPacken (packCargo) blieb
+        // das Uebermass auch auf einem zweiten Flat Rack liegen, und die Leiste sagte "ein
+        // weiterer Container hilft nicht". Was einem anderen Container zugewiesen ist, bleibt
+        // aussen vor.
+        const seFolge = !!pick.p.kind && pick.p.kind !== "dry";
+        let rr = seFolge
+          ? packKind(pick.p, pins ? remaining.map((t, i) => (pins[i] == null || pins[i] === slot ? t : { ...t, qty: 0 })) : remaining, OPT, false)
+          : slotPacken(pick.p, remaining, slot, pins, OPT, sortenrein);
         // Der groesste Container nur, wenn er auch mehr traegt: teilt das Gewicht die
         // Sendung, laedt ein kleinerer dasselbe (siehe kleinerReicht).
         if (klein && !manual && pick === workhorse && rr.boxes > 0) {

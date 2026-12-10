@@ -393,7 +393,7 @@
         recTooBig: function (i) { return e(F, null, "« ", i, " » est plus grand que tout conteneur standard."); },
         recTooHeavy: function (i) { return e(F, null, "« ", i, " » dépasse la charge utile de tous les conteneurs standard."); },
         recVehicles: function (n, name) { return e(F, null, "Ne rentre pas sur un seul véhicule : il vous faut env. ", e("b", { style: { color: C.warnSoft } }, n + "\xD7 " + name), "."); },
-        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), " colis ne rentrent pas."); },
+        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), n === 1 ? " colis ne rentre pas." : " colis ne rentrent pas."); },
         manualTitle: "Arrimage manuel",
         manualSub: "Placez chaque colis vous-même : la hauteur est calculée automatiquement (rien ne flotte).",
         manualToggleOn: "Démarrer le mode manuel",

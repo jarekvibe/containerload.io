@@ -166,6 +166,10 @@ test("der Automat macht auf dem weiter, was von Hand steht", () => {
     "der Fuellauf faengt bei null an, statt auf der Vorbelegung weiterzumachen (Schritt 04)");
   assert.ok(/const vor = imSlot\(i\)\.concat\(dazu\.filter\(\(b\) => b\.slot === i\)\)/.test(f),
     "die Vorbelegung enthaelt nicht, was dieser Lauf selbst schon dazugelegt hat");
+  // Ein von Hand gesetztes Uebermass-Stueck (Flat Rack) geht nur mit seinem Teil AUF dem Deck
+  // in den Packer -- der Ueberstand ist kein Raum, in den er etwas stellen koennte.
+  assert.ok(/\.map\(\(b\) => aufsDeck\(b, num\(pr\.l\), num\(pr\.w\), num\(pr\.h\)\)\)\.filter\(Boolean\)/.test(f),
+    "die Vorbelegung wird nicht auf das Deck geschnitten (aufsDeck)");
   assert.ok(/rest = rest\.map\(\(t, k\) => \(\{ \.\.\.t, qty: t\.qty - \(r\.perType\[k\] \? r\.perType\[k\]\.loaded : 0\) \}\)\)/.test(f),
     "der Rest wird zwischen den Containern nicht fortgeschrieben -- dann steht dieselbe Ware zweimal");
 });

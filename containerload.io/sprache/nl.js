@@ -401,7 +401,7 @@
         recTooBig: function (i) { return e(F, null, "“", i, "” is groter dan elke standaardcontainer."); },
         recTooHeavy: function (i) { return e(F, null, "“", i, "” is zwaarder dan het laadvermogen van alle standaardcontainers."); },
         recVehicles: function (n, name) { return e(F, null, "Past niet in één voertuig: je hebt ca. ", e("b", { style: { color: C.warnSoft } }, n + "\xD7 " + name), " nodig."); },
-        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), " colli passen niet."); },
+        recNoFit: function (n) { return e(F, null, e("b", { style: { color: C.warnSoft } }, n), n === 1 ? " collo past niet." : " colli passen niet."); },
         manualTitle: "Handmatig stuwen",
         manualSub: "Plaats elk collo zelf: de hoogte wordt vanzelf bepaald (niets zweeft).",
         manualToggleOn: "Handmatige modus starten",
