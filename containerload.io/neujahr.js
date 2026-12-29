@@ -1,6 +1,6 @@
 /* ContainerLoad — Neujahrsedition der Startseiten (alle Sprachen).
    Statt der einfarbigen Flaeche liegt hinter der Seite ein Hafen zum Jahreswechsel:
-   dunkel = Silvesternacht, hell = Sonnenaufgang am Neujahrsmorgen (Jareks Wahl, 29.12.26).
+   dunkel = Silvesternacht, hell = Sonnenaufgang am Neujahrsmorgen.
    Raketen steigen von selbst auf und suchen sich freie Stellen; hinter Text werden die Funken
    blass. Kein Ton, nichts zum Anklicken, nichts wird gespeichert.
 
