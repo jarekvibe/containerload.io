@@ -23,16 +23,17 @@ import path from "node:path";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const lies = (f) => fs.readFileSync(path.join(dir, "..", f));
-const app = lies("app.html").toString("utf8");
+const marke = lies("ratgeber/wissen.css").toString("utf8");
 
-// Die Markenwerte werden AUS app.html gelesen, nicht abgeschrieben -- eine abgeschriebene
+// Die Markenwerte werden AUS wissen.css gelesen (der Rechner traegt seit dem Look „Schwarz"
+// eigene Farben), nicht abgeschrieben -- eine abgeschriebene
 // Zahl waere die naechste Kopie, die wegdriftet (dieselbe Regel wie test/randseiten).
-const ausApp = (k) => {
-  const m = app.match(new RegExp(`\\n\\s*${k}: "(#[0-9A-Fa-f]{6})"`));
-  assert.ok(m, `${k} steht nicht in app.html`);
+const ausMarke = (k) => {
+  const m = marke.match(new RegExp(`--${k}:(#[0-9A-Fa-f]{6})`));
+  assert.ok(m, `${k} steht nicht in wissen.css`);
   return m[1].toLowerCase();
 };
-const BG = ausApp("bg"), ACCENT = ausApp("accent");
+const BG = ausMarke("bg"), ACCENT = ausMarke("accent");
 
 // Minimaler PNG-Leser: 8 bit, Farbtyp 2 (RGB), ohne Interlace -- genau das, was ein
 // Browser-Screenshot liefert. Mehr braucht der Test nicht, und mehr soll er nicht koennen.
@@ -108,7 +109,7 @@ for (const [datei, wofuer] of KARTEN) {
   test(`${datei}: in der Textspalte kommen nur Markenfarben in Flaechen vor`, () => {
     // Kein Farbton-Raten, sondern eine Zaehlung: welche vier Farben decken die Textspalte?
     // Auf der alten Karte waren das ein Farbverlauf und ein Tuerkis; jetzt muessen es
-    // genau die vier Marken-Token aus app.html sein. Antialiasing-Saeume (Chromium malt
+    // genau die vier Marken-Token aus wissen.css sein. Antialiasing-Saeume (Chromium malt
     // Text mit Subpixeln und erzeugt dabei schraege Mischfarben) fallen dabei nicht ins
     // Gewicht -- sie kommen zusammen auf unter ein Zehntel Prozent.
     //
@@ -130,10 +131,10 @@ for (const [datei, wofuer] of KARTEN) {
     const marke = [...lies("favicon.svg").toString("utf8").matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toLowerCase());
     const top = [...H.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     const gefunden = top.map(([k]) => k);
-    const erlaubt = new Set([BG, ACCENT, ausApp("text"), ausApp("dim"), ...marke]);
+    const erlaubt = new Set([BG, ACCENT, ausMarke("text"), ausMarke("dim"), ...marke]);
     const liste = top.map(([k, c]) => k + " " + (c / n * 100).toFixed(1) + "%").join(", ");
     for (const k of gefunden) assert.ok(erlaubt.has(k), `fremde Farbe ${k} -- die haeufigsten Farben sind ${liste}`);
-    for (const k of [BG, ACCENT, ausApp("text")]) assert.ok(gefunden.includes(k), `${k} fehlt unter den haeufigsten Farben: ${liste}`);
+    for (const k of [BG, ACCENT, ausMarke("text")]) assert.ok(gefunden.includes(k), `${k} fehlt unter den haeufigsten Farben: ${liste}`);
     const anteil = (f) => (H.get(f) || 0) / n;
     assert.ok(anteil(BG) > 0.8, `der Grundton deckt nur ${(anteil(BG) * 100).toFixed(1)} % -- steht da ein Farbverlauf?`);
     assert.ok(anteil(ACCENT) > 0.01, `der Markenton deckt nur ${(anteil(ACCENT) * 100).toFixed(2)} %`);

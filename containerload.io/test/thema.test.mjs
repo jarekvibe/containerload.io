@@ -112,16 +112,17 @@ test("die Datenschutzerklaerung nennt die gemerkte Wahl", () => {
 // ── Die Startseite traegt denselben Schalter ─────────────────────────────────────────
 const index = fs.readFileSync(path.join(dir, "..", "index.html"), "utf8");
 
-test("die Startseite teilt Schluessel und Farbsatz mit dem Rechner", () => {
-  // EIN Produkt: dieselbe gemerkte Wahl (cl_theme) gilt auf beiden Seiten, und der helle
-  // Variablensatz der Landingpage traegt WOERTLICH die Kernwerte von C_HELL aus app.html.
+test("die Startseite teilt Schluessel und Statusfarben mit dem Rechner", () => {
+  // EIN Produkt: dieselbe gemerkte Wahl (cl_theme) gilt auf beiden Seiten, und die
+  // Statusfarben sind im Hellen WOERTLICH die von C_HELL. Grund, Text und Akzent nicht mehr: der
+  // Rechner traegt seit 31.12.26 den Look „Schwarz", die Startseite noch die Markenfarben.
   assert.ok(index.includes('localStorage.getItem("cl_theme")'), "index.html liest cl_theme nicht (fruehes Script)");
   assert.ok(index.includes("localStorage.setItem('cl_theme',t)"), "index.html merkt die Hand-Wahl nicht unter cl_theme");
   assert.ok(index.includes('window.matchMedia("(prefers-color-scheme: light)")'), "index.html fragt die Systemeinstellung nicht");
   const hell = /:root\[data-theme="hell"\]\{([\s\S]*?)\}/.exec(index);
   assert.ok(hell, 'index.html: :root[data-theme="hell"] fehlt');
   const appHell = /var C_HELL = \{([\s\S]*?)\n  \};/.exec(app)[1];
-  for (const [vari, marke] of [["--bg", "bg"], ["--text", "text"], ["--accent", "accent"], ["--good", "good"], ["--warn", "warn"], ["--bad", "bad"]]) {
+  for (const [vari, marke] of [["--good", "good"], ["--warn", "warn"], ["--bad", "bad"]]) {
     const iv = new RegExp(vari.replace(/-/g, "\\-") + ":(#[0-9A-Fa-f]{6})").exec(hell[1]);
     const av = new RegExp(marke + ': "(#[0-9A-Fa-f]{6})"').exec(appHell);
     assert.ok(iv && av, `${vari}/${marke} nicht gefunden`);

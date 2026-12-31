@@ -149,7 +149,7 @@ test("die Skalen stehen als Marken oben in der Datei", () => {
     /var FS = \{ label: 11\.5, small: 12\.5, body: 13\.5, lead: 15, h3: 17, h2: 20 \};/,
     /var FW = \{ label: 500, body: 500, semi: 600, bold: 700 \};/,
     /var NUMS = \{ s: 15, m: 20, l: 26 \};/,
-    /var R = \{ s: 8, l: 16 \};/,
+    /var R = \{ s: 6, l: 10 \};/,
     /var SP = \{ xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 \};/,
     /var ICO = \{ s: 16, m: 20, sw: 1\.5 \};/
   ];
@@ -170,7 +170,7 @@ test("Eckenradien: zwei Stufen, sonst nur Pille und Kreis", () => {
     .filter((v) => !erlaubt.has(v) && !v.startsWith("`"));
   assert.deepStrictEqual(falsch, [],
     `Radien ausserhalb der Reihe: ${falsch.join(", ")}\n` +
-    "R.s (8) fuer alles, was man anfasst; R.l (16) fuer Flaechen, auf denen etwas steht.");
+    "R.s (6) fuer alles, was man anfasst; R.l (10) fuer Flaechen, auf denen etwas steht.");
 });
 
 test("Schriftgroessen und -gewichte kommen nur aus FS / NUMS / FW", () => {

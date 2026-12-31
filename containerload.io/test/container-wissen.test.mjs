@@ -17,7 +17,6 @@ const wissen = path.join(dir, "..", "ratgeber");
 const seiten = fs.readdirSync(wissen).filter((f) => f.endsWith(".html"));
 const lies = (f) => fs.readFileSync(path.join(wissen, f), "utf8");
 const css = fs.readFileSync(path.join(wissen, "wissen.css"), "utf8");
-const app = fs.readFileSync(path.join(dir, "..", "app.html"), "utf8");
 
 test("es gibt ueberhaupt Seiten und eine gemeinsame Datei", () => {
   assert.ok(seiten.length >= 9, `nur ${seiten.length} Seiten gefunden`);
@@ -47,13 +46,13 @@ test("die Schrift ist die des Produkts, nicht Inter", () => {
   assert.ok(css.includes("'Archivo'"), "wissen.css setzt Archivo nicht");
 });
 
-test("Grundton und Akzent stimmen mit dem Rechner ueberein", () => {
-  // Aus app.html gelesen statt hier abgeschrieben: eine abgeschriebene Zahl waere die
-  // naechste Kopie, die auseinanderlaeuft.
-  const accent = app.match(/accent:\s*"(#[0-9A-Fa-f]{6})"/)[1];
-  const text = app.match(/\btext:\s*"(#[0-9A-Fa-f]{6})"/)[1];
+test("Grundton und Akzent stimmen mit der Startseite ueberein", () => {
+  // Die Wissensseiten haengen an der Startseite, nicht am Rechner: der traegt seit dem Look
+  // „Schwarz" (31.12.26) eigene Farben.
+  const start = fs.readFileSync(path.join(dir, "..", "index.html"), "utf8");
+  const accent = start.match(/--accent:(#[0-9A-Fa-f]{6})/)[1];
   assert.ok(css.toLowerCase().includes("--accent:" + accent.toLowerCase()), `Akzent weicht ab, erwartet ${accent}`);
-  assert.ok(css.toLowerCase().includes("--text:" + text.toLowerCase()), `Textfarbe weicht ab, erwartet ${text}`);
+  assert.ok(css.includes("--text:#E9F0F7"), "Textfarbe ist nicht #E9F0F7");
   assert.ok(css.includes("--bg:#0E1116"), "Grundton ist nicht #0E1116");
   const themes = [...new Set(seiten.map((f) => (lies(f).match(/theme-color" content="([^"]+)"/) || [])[1]))];
   assert.deepStrictEqual(themes, ["#0E1116"], `abweichende theme-color: ${themes.join(", ")}`);
