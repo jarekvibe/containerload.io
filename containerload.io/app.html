@@ -11035,7 +11035,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     // Leiste wuechse unter den Bannern hervor, deren Abstand fest ist.
     const leisteEl = (glas) => /* @__PURE__ */ React.createElement(React.Fragment, null,
       /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center flex-nowrap overflow-x-auto" : "flex items-center flex-wrap gap-y-3", style: { padding: `${SP.m}px ${SP.l}px` } },
-        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex flex-nowrap items-stretch" : "flex flex-wrap items-stretch", style: { flex: 1, gap: SP.s, paddingRight: SP.m } },
+        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex flex-nowrap items-stretch" : "flex flex-wrap items-stretch", style: { flex: 1, gap: SP.s, paddingRight: glas ? SP.xs : SP.m } },
           statCards.map((s, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i },
             i > 0 && /* @__PURE__ */ React.createElement("div", { className: "hidden sm:block flex-shrink-0", style: { width: 1, alignSelf: "stretch", background: C.line } }),
             /* @__PURE__ */ React.createElement("div", { className: glas ? "flex-shrink-0" : "min-w-0" },
@@ -11044,7 +11044,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           ))
         ),
         /* @__PURE__ */ React.createElement("div", { className: "hidden sm:block", style: { width: 1, height: SP.xxl, background: C.line, flexShrink: 0 } }),
-        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center gap-3 flex-shrink-0" : "flex items-center gap-3", style: { paddingLeft: SP.l } },
+        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center gap-3 flex-shrink-0" : "flex items-center gap-3", style: { paddingLeft: glas ? SP.s : SP.l } },
           /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", style: { color: statusColor, fontSize: FS.small, fontWeight: FW.semi, whiteSpace: "nowrap" } },
             /* @__PURE__ */ React.createElement("span", { style: { width: 6, height: 6, borderRadius: "50%", background: "currentColor", flexShrink: 0 } }),
             /* @__PURE__ */ React.createElement("span", null, leer ? T.noCargo : !planFit ? T.open(offenGesamt) : kette ? (domain === "road" ? T.allLoadedRoadN(result.chain.length) : T.allLoadedN(result.chain.length)) : T.allLoaded)
