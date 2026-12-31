@@ -27,12 +27,12 @@
 <meta name="twitter:title" content="ContainerLoad — Jede Ladung, im richtigen Container." />
 <meta name="twitter:description" content="Passt deine Ladung rein? In welchen Container? ContainerLoad rechnet es live in 3D." />
 <meta name="twitter:image" content="https://containerload.io/og.png" />
-<meta name="theme-color" content="#0E1116" />
+<meta name="theme-color" content="#000000" />
 <meta name="description" content="Kostenloser 3D-Laderechner: Container und LKW beladen, Auslastung, Stapelung, Lademeter und Container-Empfehlung in Sekunden. Ohne Anmeldung." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" /></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" /></noscript>
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -67,22 +67,22 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
 </script>
 <style>
   /* Die Werte spiegeln C_DUNKEL / C_HELL im Modul — zwei Saetze, eine Quelle je Satz. */
-  :root { --bg: #0E1116; --text: #E9F0F7; --sbTrack: #121821; --sbThumb: #2E3A49; --sbHover: #2C4358; --boot: #5C7085; --focus: #2E8FFF; }
-  :root[data-theme="hell"] { --bg: #EEF1F6; --text: #1C2733; --sbTrack: #E3E8F0; --sbThumb: #C6D0DD; --sbHover: #A9B8C9; --boot: #5B6B7E; --focus: #1273E6; }
+  :root { --bg: #000000; --text: #F5F5F5; --sbTrack: #000000; --sbThumb: #2A2A2A; --sbHover: #444444; --boot: #8A8A8A; --focus: #FFFFFF; }
+  :root[data-theme="hell"] { --bg: #FFFFFF; --text: #0A0A0A; --sbTrack: #FFFFFF; --sbThumb: #CCCCCC; --sbHover: #AAAAAA; --boot: #666666; --focus: #0A0A0A; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
-    font-family: 'Archivo', ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+    font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
   #root { min-height: 100vh; }
   * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
   input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
-  ::selection { background: rgba(46,143,255,.35); }
+  ::selection { background: rgba(128,128,128,.4); }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   ::-webkit-scrollbar { width: 9px; height: 9px; }
   ::-webkit-scrollbar-track { background: var(--sbTrack); }
   ::-webkit-scrollbar-thumb { background: var(--sbThumb); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--sbHover); }
   #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-          font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--boot); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+          font-family: 'Geist Mono', ui-monospace, monospace; color: var(--boot); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
 </head>
@@ -479,7 +479,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   // Automatische Vergabe nach Position: nur die ersten acht. Weiss und Schwarz werden
   // NIE von selbst vergeben. Grund: Die Packstuecke in der 3D-Ansicht haben keine
   // Kantenlinien (die hat nur die Containerhuelle), und ihr Material reflektiert bei
-  // Schwarz praktisch nichts. Vor dem Hintergrund (C.bg = #0E1116) waere die 10. Position
+  // Schwarz praktisch nichts. Vor dem Hintergrund (C.bg = #000000) waere die 10. Position
   // damit fast unsichtbar — ohne dass jemand das ausgewaehlt haette. Selbst gewaehlt ist
   // Schwarz in Ordnung, zugeteilt nicht.
   var TYPE_COLORS_AUTO = TYPE_COLORS.slice(0, 8);
@@ -498,7 +498,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   var NUMS = { s: 15, m: 20, l: 26 };
   // Radien: ZWEI Stufen statt vier. 8 fuer alles, was man anfasst (Knopf, Feld,
   // Pille), 16 fuer Flaechen, auf denen etwas steht (Karte, Dialog).
-  var R = { s: 8, l: 16 };
+  var R = { s: 6, l: 10 };
   // Abstaende: 4 / 8 / 12 / 16 / 24 / 32. Nichts dazwischen.
   var SP = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
   // Symbole: eine Linienstaerke, zwei Groessen, nichts unter 16.
@@ -512,98 +512,88 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   // BEIDE Saetze tragen DIESELBEN Schluessel; test/design-system.test.mjs prueft das und
   // rechnet die Lesbarkeit (4,5:1) fuer jeden Satz nach.
   var C_DUNKEL = {
-    text: "#E9F0F7",
-    dim: "#9DB0C2",
-    // faint war #5C7085 (3,19–3,93:1, unter WCAG AA) und dann #7689A0 — dessen „4,5 ueberall"
-    // hielt beim Nachrechnen auf raised/field nicht (4,31:1). #7E91A8 haelt die Grenze
-    // wirklich auf ALLEN Flaechenstufen (4,79:1 im schlechtesten Fall) und bleibt deutlich
-    // hinter dim zurueck. Die Kontrast-Wache in test/design-system.test.mjs rechnet das nach.
-    faint: "#7E91A8",
+    text: "#F5F5F5",
+    dim: "#A6A6A6",
+    // Alle Texttoene halten 4,5:1 auf jeder Flaechenstufe (Wache: test/design-system.test.mjs).
+    faint: "#8A8A8A",
     // soft/info/accText/warnSoft sind KEINE neuen Toene, sondern die eingesammelten Streuner:
     // vor Phase 1 lagen #d4dce5, #9ecbff, #DBE8FF/#BCD9FF/#cfe6ff/#bdfaf0 und #ffd9a8/#ffd9a0
     // als Literale im Markup — fast gleiche Pastelltoene, die nur auseinanderlaufen konnten.
-    soft: "#d4dce5",
-    info: "#9ecbff",
-    accText: "#DBE8FF",
+    soft: "#D6D6D6",
+    info: "#F5F5F5",
+    accText: "#FFFFFF",
     warnSoft: "#ffd9a8",
-    accent: "#2E8FFF",
-    // teal behaelt seinen Namen (37 Fundstellen), traegt aber denselben Akzent wie oben.
-    // Ein Produkt, ein Markenton — genau wie auf der Landingpage. Farbverlaeufe von
-    // accent nach teal werden dadurch automatisch zu einer glatten Flaeche.
-    // Achtung: TYPE_COLORS bleibt bunt — das sind Kennfarben je Packstueckart und tragen
-    // Information, keine Dekoration.
-    teal: "#2E8FFF",
-    good: "#2FD8A0",
+    accent: "#FFFFFF",
+    // Look „Schwarz" (Jareks Wahl, 31.12.26): die Aktionsfarbe ist Weiss, im Hellen Schwarz.
+    // Bunt ist nur, was etwas bedeutet: Ladung (TYPE_COLORS), Status, Stevie, die Marke.
+    // teal behaelt seinen Namen, traegt aber immer denselben Akzent.
+    teal: "#FFFFFF",
+    good: "#3DDC97",
     warn: "#F5A524",
     bad: "#FF5D52",
-    field: "#1C2531",
-    fieldBorder: "#232C38",
-    // Redesign-Tokens (Design-System „Der Rechner, der aussieht wie 2026"):
-    // Sechs Flaechenstufen, mehr gibt es nicht. Der Grundton ist derselbe wie auf der
-    // Landingpage (PR #57) – sie bindet den Rechner per iframe ein, und eine Naht zwischen
-    // zwei fast gleichen Schwarztoenen sieht man sofort.
-    bg: "#0E1116",
-    chrome: "#121821",
-    surface: "#161D27",
-    raised: "#1C2531",
-    line: "#232C38",
-    lineHi: "#2E3A49",
+    field: "#0C0C0C",
+    fieldBorder: "#2A2A2A",
+    // Echtes Schwarz ohne Blaustich. Spalten, Kopf und Buehne liegen auf EINEM Grund und
+    // werden durch Haarlinien getrennt; nur raised/field heben sich ab.
+    bg: "#000000",
+    chrome: "#000000",
+    surface: "#000000",
+    raised: "#111111",
+    line: "#1F1F1F",
+    lineHi: "#333333",
     // hairline ist die leise Trennlinie (Kopf-/Fusszeile, Spaltenraender): im Dunkeln bewusst
     // der raised-Ton (so stand es als Literal im Markup), im Hellen die normale line.
-    hairline: "#1C2531",
-    onAcc: "#04121A",
+    hairline: "#1F1F1F",
+    onAcc: "#000000",
     // onWarn ist der warme Grund der Tuer-Warnung als Textfarbe auf warn-Flaechen;
     // warnGlas derselbe Ton als Banner-Grund. Im Hellen trennen sich beide.
     onWarn: "#1a0f08",
     warnGlas: "#1a0f08",
-    hint: "#2E8FFF",
+    hint: "#FFFFFF",
     // Frueher halbdurchsichtig plus Weichzeichner. Jetzt deckend: Tiefe entsteht ueber
     // Flaechenstufe und Kante, nicht ueber Unschaerfe — spart nebenbei Rechenzeit.
-    glass: "#161D27",
-    // Der Karten-Schatten (Phase 2, Entwurf B2): im Dunkeln schwarz und knapp, im Hellen
-    // der weiche Grauton des Mocks. KEIN Hex — die Farbsatz-Wachen lesen ihn bewusst nicht.
-    schatten: "0 1px 2px rgba(0,0,0,.3), 0 14px 36px -20px rgba(0,0,0,.7)",
+    glass: "#000000",
+    // Flaechen werfen keinen Schatten, sie sind durch Linien getrennt. Dialoge schon (schattenTief).
+    schatten: "0 0 0 0 transparent",
     // Dialoge und Popover (Phase 3): im Hellen deutlich weicher — ein 85%-Schwarz unter
     // einer weissen Karte sieht aus wie ein Loch. Der Schleier (scrim) ebenso.
     schattenTief: "0 30px 80px -20px rgba(0,0,0,0.85)",
-    scrim: "rgba(4,8,14,0.74)",
-    grad: "linear-gradient(135deg,#2E8FFF,#2E8FFF)"
+    scrim: "rgba(0,0,0,0.8)",
+    grad: "linear-gradient(135deg,#FFFFFF,#FFFFFF)"
   };
-  // Der helle Satz (Entwurf B2, „Helle Werkbank" — Jareks Wahl). Zwei bewusste Abweichungen
-  // von der Marke, beide der Lesbarkeit geschuldet (WCAG 4,5:1 auf hellem Grund):
-  // accent ist eine Stufe tiefer (#1273E6 statt #2E8FFF — #2E8FFF kommt auf Weiss nur auf
-  // 3,2:1), und die Statusfarben good/warn/bad sind die dunklen Geschwister derselben Toene.
+  // Der helle Satz: dieselbe Idee umgekehrt, Weiss mit schwarzer Aktionsfarbe. good/warn/bad
+  // sind die dunklen Geschwister der Statusfarben, damit sie 4,5:1 halten.
   var C_HELL = {
-    text: "#1C2733",
-    dim: "#46566A",
-    faint: "#5B6B7E",
-    soft: "#33404F",
-    info: "#0F62D6",
-    accText: "#0B4FA8",
+    text: "#0A0A0A",
+    dim: "#4A4A4A",
+    faint: "#666666",
+    soft: "#262626",
+    info: "#0A0A0A",
+    accText: "#0A0A0A",
     warnSoft: "#7A4A00",
-    accent: "#1273E6",
-    teal: "#1273E6",
+    accent: "#0A0A0A",
+    teal: "#0A0A0A",
     good: "#177A4C",
     warn: "#A94E08",
     bad: "#C9271B",
-    field: "#F6F8FB",
-    fieldBorder: "#D7DEE9",
-    bg: "#EEF1F6",
+    field: "#F5F5F5",
+    fieldBorder: "#DDDDDD",
+    bg: "#FFFFFF",
     chrome: "#FFFFFF",
     surface: "#FFFFFF",
-    raised: "#F6F8FB",
-    line: "#E3E8F0",
-    lineHi: "#C6D0DD",
-    hairline: "#E3E8F0",
+    raised: "#F5F5F5",
+    line: "#E6E6E6",
+    lineHi: "#CCCCCC",
+    hairline: "#E6E6E6",
     onAcc: "#FFFFFF",
     onWarn: "#FFFFFF",
     warnGlas: "#FFF4DD",
-    hint: "#1273E6",
+    hint: "#0A0A0A",
     glass: "#FFFFFF",
-    schatten: "0 1px 2px rgba(16,24,40,.05), 0 10px 30px -18px rgba(16,24,40,.18)",
+    schatten: "0 0 0 0 transparent",
     schattenTief: "0 30px 80px -30px rgba(16,24,40,0.32)",
-    scrim: "rgba(16,24,40,0.45)",
-    grad: "linear-gradient(135deg,#1273E6,#1273E6)"
+    scrim: "rgba(0,0,0,0.45)",
+    grad: "linear-gradient(135deg,#0A0A0A,#0A0A0A)"
   };
   // C ist die lebende Kopie des aktiven Satzes. Das Umschalten passiert in App():
   // Object.assign(C, ...) VOR dem Rendern, danach liest jedes style={} den neuen Wert.
@@ -628,30 +618,33 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   // Zahlen fuer Three.js-Materialien, Strings fuer DOM/Canvas. Gewechselt wird wie bei C
   // in App() per Object.assign; der Bau-Effekt der Szene haengt am Thema und baut neu.
   var B_DUNKEL = {
-    grad: "radial-gradient(120% 80% at 50% 0%, #101a2b 0%, #121821 55%, #0E1116 100%)",
-    vignette: "radial-gradient(75% 70% at 50% 45%, transparent 55%, rgba(4,7,11,0.55) 100%)",
-    nebel: 0x070a0f,
-    himmelOben: 0xbfd3ff, himmelUnten: 0x0a0f14,
-    stahl: 0x33425a, rahmen: 0x4a5d7e, boden: 0x202a3a, kanteOben: 0x6f93c4,
-    gitterHaupt: 0x2c3c50, gitterNeben: 0x161f2b,
-    deck: 0x222a36, deckFuss: 0x2a3340,
-    wellGrund: "rgb(70,78,92)", wellDunkel: "rgba(20,26,36,0.55)", wellHell: "rgba(150,160,178,0.22)",
-    schattenOp: 0.34
+    grad: "#000000",
+    vignette: "none",
+    nebel: 0x000000,
+    himmelOben: 0xffffff, himmelUnten: 0x3a3a3a,
+    stahl: 0x3a3a3a, rahmen: 0x9a9a9a, boden: 0x1c1c1c, kanteOben: 0xd0d0d0,
+    gitterHaupt: 0x2a2a2a, gitterNeben: 0x262626,
+    deck: 0x2a2a2a, deckFuss: 0x3a3a3a,
+    // Zugmaschine: heller als der Grund, sonst verschwindet sie im Schwarz.
+    kabine: 0x8c8c8c, reifen: 0x343434, felge: 0xa0a0a0,
+    wellGrund: "rgb(78,78,78)", wellDunkel: "rgba(20,20,20,0.55)", wellHell: "rgba(170,170,170,0.22)",
+    schattenOp: 0.5
   };
   var B_HELL = {
-    grad: "radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, #F2F5FA 55%, #E6EBF2 100%)",
-    vignette: "radial-gradient(75% 70% at 50% 45%, transparent 55%, rgba(16,24,40,0.10) 100%)",
-    nebel: 0xe6ebf2,
-    himmelOben: 0xffffff, himmelUnten: 0xc9d4e2,
-    stahl: 0x8da2bd, rahmen: 0x6b82a3, boden: 0xd7dfe9, kanteOben: 0x5c7ba3,
-    gitterHaupt: 0xc3cfdd, gitterNeben: 0xe4eaf1,
-    deck: 0xcfd8e4, deckFuss: 0xb9c5d4,
-    wellGrund: "rgb(186,196,210)", wellDunkel: "rgba(90,106,128,0.30)", wellHell: "rgba(255,255,255,0.45)",
-    schattenOp: 0.18
+    grad: "#FFFFFF",
+    vignette: "none",
+    nebel: 0xffffff,
+    himmelOben: 0xffffff, himmelUnten: 0xbdbdbd,
+    stahl: 0xa0a0a0, rahmen: 0x3a3a3a, boden: 0xe6e6e6, kanteOben: 0x222222,
+    gitterHaupt: 0xdddddd, gitterNeben: 0xe2e2e2,
+    deck: 0xd4d4d4, deckFuss: 0xbababa,
+    kabine: 0x8a8a8a, reifen: 0x1a1a1a, felge: 0x8a8a8a,
+    wellGrund: "rgb(196,196,196)", wellDunkel: "rgba(100,100,100,0.30)", wellHell: "rgba(255,255,255,0.45)",
+    schattenOp: 0.14
   };
   var B = Object.assign({}, B_DUNKEL);
-  var SANS = "'Archivo', ui-sans-serif, system-ui, -apple-system, sans-serif";
-  var MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', monospace";
+  var SANS = "'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif";
+  var MONO = "'Geist Mono', ui-monospace, 'SF Mono', monospace";
   // Bild direkt in die Zwischenablage kopieren (statt nur als Datei-Download) – erlaubt Einfuegen
   // per Strg+V mitten in ein Mail-Compose-Fenster, wie bei einem echten Screenshot.
   var CLIPBOARD_IMAGE_SUPPORTED = typeof navigator !== "undefined" && !!(navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === "function");
@@ -6714,9 +6707,9 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       renderer.domElement.style.display = "block";
       renderer.domElement.style.touchAction = "none";
       mount.appendChild(renderer.domElement);
-      const hemi = new THREE.HemisphereLight(B.himmelOben, B.himmelUnten, 0.7);
+      const hemi = new THREE.HemisphereLight(B.himmelOben, B.himmelUnten, 0.95);
       scene.add(hemi);
-      const key = new THREE.DirectionalLight(16777215, 1.05);
+      const key = new THREE.DirectionalLight(16777215, 0.8);
       key.position.set(7, 17, 9);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
@@ -6731,7 +6724,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       scene.add(keyTarget);
       key.target = keyTarget;
       scene.add(key);
-      const fill = new THREE.DirectionalLight(7317759, 0.34);
+      const fill = new THREE.DirectionalLight(16777215, 0.55);
       fill.position.set(-9, 5, -7);
       scene.add(fill);
       const group = new THREE.Group();
@@ -7497,11 +7490,11 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       };
       const boxGeo = new THREE.BoxGeometry(1, 1, 1);
       const typeMats = {};
-      const typeMat = (ti) => typeMats[ti] || (typeMats[ti] = new THREE.MeshStandardMaterial({ color: new THREE.Color(cargo && cargo[ti] && cargo[ti].color || TYPE_COLORS_AUTO[ti % TYPE_COLORS_AUTO.length]), roughness: 0.62, metalness: 0.08 }));
+      const typeMat = (ti) => typeMats[ti] || (typeMats[ti] = new THREE.MeshStandardMaterial({ color: new THREE.Color(cargo && cargo[ti] && cargo[ti].color || TYPE_COLORS_AUTO[ti % TYPE_COLORS_AUTO.length]), roughness: 0.55, metalness: 0.04 }));
       // Palettierte Positionen: Holz fuer die Palette, je Lagenfarbe ein Material.
       const palWoodMat = new THREE.MeshStandardMaterial({ color: 9070410, roughness: 0.85, metalness: 0.04 });
       const colMats = {};
-      const colMat = (hex) => colMats[hex] || (colMats[hex] = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex || TYPE_COLORS_AUTO[0]), roughness: 0.62, metalness: 0.08 }));
+      const colMat = (hex) => colMats[hex] || (colMats[hex] = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex || TYPE_COLORS_AUTO[0]), roughness: 0.55, metalness: 0.04 }));
       // Special-Equipment-Ressourcen (dimensionsunabhaengig, einmal pro Build).
       const dT = 0.14, cs = 0.16;
       const matDeck = new THREE.MeshStandardMaterial({ color: B.deck, roughness: 0.85, metalness: 0.25 });
@@ -7678,7 +7671,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       const gSize = Math.ceil(Math.max(rowW, maxCW)) + 6;
       const floorGrid = new THREE.GridHelper(gSize, gSize, B.gitterNeben, B.gitterNeben);
       floorGrid.material.transparent = true;
-      floorGrid.material.opacity = 0.5;
+      floorGrid.material.opacity = 0.75;
       floorGrid.position.set(rowCx, 2e-3, maxCW / 2);
       group.add(floorGrid);
       const placed0 = chain[0].placed || [];
@@ -7816,22 +7809,25 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         // direkt aneinandergrenzenden/gestapelten Stuecken. Eine zusammengefuehrte LineSegments-
         // Geometrie fuer die ganze Gruppe (guenstig, auch bei vielen Kisten). Minimal nach aussen
         // versetzt (e), damit die Linien nicht mit den Boxflaechen z-fighten.
-        const edgePos = [], eOff = 0.004;
+        const edgePos = [], edgeHell = [], eOff = 0.004;
         boxMeshes.forEach((bm) => bm.boxes.forEach((b) => {
+          // Dunkle Ware bekaeme mit schwarzen Kanten auf schwarzem Grund gar keine Kontur.
+          const fc = bm.inst.material.color, ziel = Math.max(fc.r, fc.g, fc.b) < 0.2 ? edgeHell : edgePos;
           const x0 = b.cx - b.sx / 2 - eOff, x1 = b.cx + b.sx / 2 + eOff;
           const y0 = b.cy - b.sy / 2 - eOff, y1 = b.cy + b.sy / 2 + eOff;
           const z0 = b.cz - b.sz / 2 - eOff, z1 = b.cz + b.sz / 2 + eOff;
           const cn = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
-          [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([a, d2]) => edgePos.push(cn[a][0], cn[a][1], cn[a][2], cn[d2][0], cn[d2][1], cn[d2][2]));
+          [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([a, d2]) => ziel.push(cn[a][0], cn[a][1], cn[a][2], cn[d2][0], cn[d2][1], cn[d2][2]));
         }));
-        if (edgePos.length) {
+        [[edgePos, 0x05080c], [edgeHell, 0x8a8a8a]].forEach(([pos, farbe]) => {
+          if (!pos.length) return;
           const eg = new THREE.BufferGeometry();
-          eg.setAttribute("position", new THREE.Float32BufferAttribute(edgePos, 3));
-          const el = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0x05080c, transparent: true, opacity: 0.9 }));
+          eg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          const el = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: farbe, transparent: true, opacity: 0.9 }));
           el.renderOrder = 2;
           el.userData.ladung = true;   // gehoert zur Ladung, nicht zur Huelle -- siehe fokusAnwenden
           cg.add(el);
-        }
+        });
         const isNew = !REDUCED && ci >= 1 && ci >= prevC;
         cg.userData = { slot: ci, boxMeshes, deck: { l: d.CL, w: d.CW, h: d.CH }, reveal: ci === 0 && willAnimate, popStart: isNew ? performance.now() + (ci - Math.max(1, prevC)) * 120 : 0 };
         if (isNew) cg.scale.setScalar(1e-3);
@@ -7914,10 +7910,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       //    naechsten Build via group.traverse mitentsorgt (kein Leak). Keine CapsuleGeometry (r128).
       if (isRoad) {
         const darkMat = new THREE.MeshStandardMaterial({ color: STEEL, roughness: 0.6, metalness: 0.5 });
-        const tireM = new THREE.MeshStandardMaterial({ color: 0x0e141d, roughness: 0.85, metalness: 0.1 });
-        const hubM = new THREE.MeshStandardMaterial({ color: 0x3a4658, roughness: 0.4, metalness: 0.7 });
+        const tireM = new THREE.MeshStandardMaterial({ color: B.reifen, roughness: 0.85, metalness: 0.1 });
+        const hubM = new THREE.MeshStandardMaterial({ color: B.felge, roughness: 0.5, metalness: 0.2 });
         const glass = new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.5, roughness: 0.15, side: THREE.DoubleSide, emissive: 0x18384f, emissiveIntensity: 0.45 });
-        const cabMat = new THREE.MeshStandardMaterial({ color: 0x5b6e94, roughness: 0.5, metalness: 0.5 });
+        const cabMat = new THREE.MeshStandardMaterial({ color: B.kabine, roughness: 0.5, metalness: 0.15 });
         const lampM = new THREE.MeshStandardMaterial({ color: 0xffe9b0, emissive: 0xffcf6a, emissiveIntensity: 0.9, roughness: 0.4 });
         // Baut EIN Fahrzeug (Kabine/Zugmaschine + Raeder + Fahrgestell) am lokalen Ursprung
         // (x=0 = Vorderkante der Ladeflaeche). Solofahrzeug (Kabine direkt am Kasten) vs. Sattelzug
@@ -8041,7 +8037,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         g.arc(32, 32, 30, 0, Math.PI * 2);
         g.fill();
         g.fillStyle = "#1a0f08";
-        g.font = "bold 36px Archivo, ui-sans-serif, sans-serif";
+        g.font = "bold 36px Geist, ui-sans-serif, sans-serif";
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillText(String(nr), 32, 35);
@@ -8326,7 +8322,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         } else { g.beginPath(); g.arc(36, 36, 30, 0, Math.PI * 2); }
         g.fill(); g.stroke();
         g.fillStyle = "#0c1320";
-        g.font = "bold 30px 'JetBrains Mono', ui-monospace, monospace";
+        g.font = "bold 30px 'Geist Mono', ui-monospace, monospace";
         g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(breit ? String(nr).padStart(2, "0") + " \xD7" + anzahl : String(nr).padStart(2, "0"), cv.width / 2, 39);
         // Gefahrgut-Marke: kleines Warn-Dreieck an der Plakette (Zonen-Orange).
@@ -8336,7 +8332,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           g.moveTo(cv.width - 26, 4); g.lineTo(cv.width - 2, 4); g.lineTo(cv.width - 14, 26);
           g.closePath(); g.fill();
           g.fillStyle = "#1a0f08";
-          g.font = "bold 15px Archivo, ui-sans-serif, sans-serif";
+          g.font = "bold 15px Geist, ui-sans-serif, sans-serif";
           g.fillText("!", cv.width - 14, 13);
         }
         const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
@@ -8406,7 +8402,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         g.lineTo(6, 6 + r); g.arcTo(6, 6, 6 + r, 6, r);
         g.closePath(); g.fill();
         g.fillStyle = "#04121A";
-        g.font = "bold 30px Archivo, ui-sans-serif, sans-serif";
+        g.font = "bold 30px Geist, ui-sans-serif, sans-serif";
         g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(txt, 54, 32);
         const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
@@ -8486,7 +8482,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       () => manualMode || !result.chain || result.chain.length < 2 ? null : kettenGrund(container, cargo, result.chain),
       [result, cargo, container, manualMode]
     );
-    return /* @__PURE__ */ React.createElement("div", { className: "relative w-full h-full" }, /* @__PURE__ */ React.createElement("div", { ref: mountRef, className: "w-full h-full", style: { background: B.grad } }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none", style: { background: B.vignette } }), /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-3 left-4 text-[11px]", title: T.orbitHintLong, style: { fontFamily: SANS, color: "#6b7889", cursor: "default" } }, T.orbitHint), stoppWerte(cargo || []) && result && result.chain && result.chain.some((c2) => c2.placed && c2.placed.length) && /* @__PURE__ */ React.createElement("div", { className: "absolute top-3 left-3 pointer-events-none", style: { fontFamily: SANS, fontSize: FS.label, letterSpacing: "0.03em", color: C.dim, background: hexA(C.surface, 0.82), border: `1px solid ${hexA(C.accent, 0.3)}`, borderRadius: R.s, padding: "4px 8px", zIndex: 6 } }, domain === "road" ? T.stopPillRoad : T.stopPill), result && result.chain && result.chain.length > 1 && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col items-end gap-2", style: { top: 48, right: 10, zIndex: 6, pointerEvents: "none", maxWidth: "54%" } },
+    return /* @__PURE__ */ React.createElement("div", { className: "relative w-full h-full" }, /* @__PURE__ */ React.createElement("div", { ref: mountRef, className: "w-full h-full", style: { background: B.grad } }), /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none", style: { background: B.vignette } }), /* @__PURE__ */ React.createElement("div", { className: "buehne-hinweis absolute bottom-3 left-4 text-[11px]", title: T.orbitHintLong, style: { fontFamily: SANS, color: C.faint, cursor: "default" } }, T.orbitHint), stoppWerte(cargo || []) && result && result.chain && result.chain.some((c2) => c2.placed && c2.placed.length) && /* @__PURE__ */ React.createElement("div", { className: "absolute top-3 left-3 pointer-events-none", style: { fontFamily: SANS, fontSize: FS.label, letterSpacing: "0.03em", color: C.dim, background: hexA(C.surface, 0.82), border: `1px solid ${hexA(C.accent, 0.3)}`, borderRadius: R.s, padding: "4px 8px", zIndex: 6 } }, domain === "road" ? T.stopPillRoad : T.stopPill), result && result.chain && result.chain.length > 1 && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col items-end gap-2", style: { top: 48, right: 10, zIndex: 6, pointerEvents: "none", maxWidth: "54%" } },
             // Die Zahl zuerst. Sie ist die Frage, mit der jemand hier hinschaut -- vorher
             // musste man die Huellen abzaehlen, und ab der vierten ging das gar nicht mehr.
             // Die Pille nennt die Zahl, mit der jemand hier hinschaut -- und ist zugleich der
@@ -10464,8 +10460,8 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         const S = (blatt ? 1600 : cap.w) / 1000;
         const px = (n) => Math.round(n * S);
         const accStops = exportAccentStops(EXPORT_ACCENTS[exportAccent]);
-        const MONOF = "'JetBrains Mono', ui-monospace, monospace";
-        const SANSF = "'Archivo', system-ui, -apple-system, sans-serif";
+        const MONOF = "'Geist Mono', ui-monospace, monospace";
+        const SANSF = "'Geist', system-ui, -apple-system, sans-serif";
         const en = DOKLANG !== "de";
         // Die sechs Woerter der Karte -- wie beim Ladevorschlag ueber dokMit, damit eine
         // Sprachdatei sie stellen kann (dok.bild).
@@ -11039,7 +11035,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     // Leiste wuechse unter den Bannern hervor, deren Abstand fest ist.
     const leisteEl = (glas) => /* @__PURE__ */ React.createElement(React.Fragment, null,
       /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center flex-nowrap overflow-x-auto" : "flex items-center flex-wrap gap-y-3", style: { padding: `${SP.m}px ${SP.l}px` } },
-        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex flex-nowrap items-stretch" : "flex flex-wrap items-stretch", style: { flex: 1, gap: SP.s, paddingRight: SP.m } },
+        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex flex-nowrap items-stretch" : "flex flex-wrap items-stretch", style: { flex: 1, gap: SP.s, paddingRight: glas ? SP.xs : SP.m } },
           statCards.map((s, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i },
             i > 0 && /* @__PURE__ */ React.createElement("div", { className: "hidden sm:block flex-shrink-0", style: { width: 1, alignSelf: "stretch", background: C.line } }),
             /* @__PURE__ */ React.createElement("div", { className: glas ? "flex-shrink-0" : "min-w-0" },
@@ -11048,7 +11044,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           ))
         ),
         /* @__PURE__ */ React.createElement("div", { className: "hidden sm:block", style: { width: 1, height: SP.xxl, background: C.line, flexShrink: 0 } }),
-        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center gap-3 flex-shrink-0" : "flex items-center gap-3", style: { paddingLeft: SP.l } },
+        /* @__PURE__ */ React.createElement("div", { className: glas ? "flex items-center gap-3 flex-shrink-0" : "flex items-center gap-3", style: { paddingLeft: glas ? SP.s : SP.l } },
           /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", style: { color: statusColor, fontSize: FS.small, fontWeight: FW.semi, whiteSpace: "nowrap" } },
             /* @__PURE__ */ React.createElement("span", { style: { width: 6, height: 6, borderRadius: "50%", background: "currentColor", flexShrink: 0 } }),
             /* @__PURE__ */ React.createElement("span", null, leer ? T.noCargo : !planFit ? T.open(offenGesamt) : kette ? (domain === "road" ? T.allLoadedRoadN(result.chain.length) : T.allLoadedN(result.chain.length)) : T.allLoaded)
@@ -11064,7 +11060,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", left: 0, top: 0, bottom: 0, width: Math.min(100, primaryMeter.pct) + "%", background: railColor, borderRadius: "0 2px 2px 0", transition: "width .4s ease, background .3s" } })
       )
     );
-    const railEl = /* @__PURE__ */ React.createElement("div", { style: !wide || cogOpen ? { marginTop: SP.m, borderRadius: R.l, overflow: "hidden", background: hexA(C.chrome, 0.7), boxShadow: C.schatten } : void 0 },
+    const railEl = /* @__PURE__ */ React.createElement("div", { style: !wide || cogOpen ? { borderTop: `1px solid ${C.hairline}`, overflow: "hidden", background: C.chrome } : void 0 },
       !wide && leisteEl(false),
       // Die Schublade hatte eine feste Hoehe von 360 px - solange nur zwei Kennzahlen, zwei
       // Balken und die Gewichtsverteilung darin standen, reichte das. Mit der Tabelle je
@@ -11585,7 +11581,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     // Phase 2 (B2): ab `wide` schwebt die Ergebnis-Leiste als Glas IN der Buehne (bottom 40,
     // eine Zeile hoch) — alles, was unten im Bild lebt (Banner, Stevie), rueckt darueber.
     // Schmaler als 1440 steht die Leiste wie bisher unter dem Bild, und 16 bleibt 16.
-    const buehneUnten = wide ? 128 : 16;
+    const buehneUnten = wide ? 112 : 16;   // Leiste 70, darueber der Hinweis "ziehen · scrollen" (80 bis 97)
     // Die Tueroeffnung des Containers, ueber den gerade geredet wird. Ein Folgecontainer
     // kann eine andere haben als der gewaehlte.
     const doorOpening = sichtCont.door && (fokusSlot || preset !== "Custom") ? sichtCont.door : { w: num(sichtCont.w), h: num(sichtCont.h) };
@@ -12206,14 +12202,16 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           /* @__PURE__ */ React.createElement(Btn, { variant: "quiet", size: "s", onClick: rampeReset }, T.rampeReset),
           /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", onClick: () => { try { navigator.clipboard.writeText(mitId(encodePlanURL(preset, container, cargo, forceCentered, domain)) + "&rampe=1"); } catch (e) {} fassungJetztMerken(); setToast(T.rampeLinkKopiert); } }, T.rampeLink),
           /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.label, color: C.faint, marginLeft: "auto" } }, T.rampeLokal))));
-    return /* @__PURE__ */ React.createElement("div", { className: "w-full min-h-screen lg:h-screen lg:overflow-hidden flex flex-col", style: { fontFamily: SANS, color: C.text, background: C.bg } }, /* @__PURE__ */ React.createElement("style", null, `@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-        html,body,#root{font-family:'Archivo',ui-sans-serif,system-ui,-apple-system,sans-serif!important;}
+    return /* @__PURE__ */ React.createElement("div", { className: "w-full min-h-screen lg:h-screen lg:overflow-hidden flex flex-col", style: { fontFamily: SANS, color: C.text, background: C.bg } }, /* @__PURE__ */ React.createElement("style", null, `@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
+        html,body,#root{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif!important;}
         /* Das aufgeklappte Menue eines <select> zeichnet das Betriebssystem, nicht diese Seite.
            Ohne diesen Hinweis kommt es in Windows-Hellgrau ueber die dunkle Oberflaeche.
            color-scheme sagt dem Browser, in welcher Welt er sich befindet; die option-Regel ist
            die Rueckfallebene fuer Browser, die das noch nicht auswerten. */
         select{color-scheme:${thema === "hell" ? "light" : "dark"};}
         select option{background:${C.surface};color:${C.text};}
+        /* Ab 1440 liegt die Ergebnis-Leiste unten in der Buehne: der Hinweis steht darueber. */
+        @media (min-width:1440px){.buehne-hinweis{bottom:80px}}
         @keyframes clrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
         .clrise{animation:clrise .4s cubic-bezier(.4,0,.2,1) both}
         /* Stevie hat sein eigenes Kostuem (Jareks Richtung: darf anders aussehen als
@@ -12273,7 +12271,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
         @keyframes clspin{to{transform:rotate(360deg)}}
         /* Die Balken-Animation (cl-bar, clload, clload2) ist entfallen. Sie gehoerte zu
            einem frueheren Zeichen — einem Container mit Balken. Hier steht laengst der
-           Wuerfel aus favicon.svg, und kein Element trug die Klasse noch. */`), /* @__PURE__ */ React.createElement("header", { ref: kopfRef, className: "kopf px-4 sm:px-6 py-3 relative", style: { borderBottom: `1px solid ${C.hairline}` } }, /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-0 left-0 h-px w-2/5", style: { background: `linear-gradient(90deg, ${C.accent}, transparent)` } }), /* @__PURE__ */ React.createElement("div", { className: "kopf-marke flex items-center gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("a", { href: EMBEDDED ? void 0 : homeHref, className: "brandlogo flex items-center gap-3", style: EMBEDDED ? void 0 : { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 flex items-center justify-center flex-shrink-0" }, /* @__PURE__ */ React.createElement("svg", { className: "cl-marke", width: "36", height: "36", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("polygon", { points: "7.28,1.55 23.2,10.74 16.72,14.48 0.8,5.29", fill: "#9CCBFF", className: "cl-cube" }), /* @__PURE__ */ React.createElement("polygon", { points: "0.8,13.26 16.72,22.45 16.72,14.48 0.8,5.29", fill: "#2E8FFF" }), /* @__PURE__ */ React.createElement("polygon", { points: "23.2,18.71 16.72,22.45 16.72,14.48 23.2,10.74", fill: "#1A5FBF" }), /* @__PURE__ */ React.createElement("rect", { x: "2.86", y: "7.37", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "5.14", y: "8.69", width: "0.42", height: "6.42", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "7.41", y: "10", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "9.69", y: "11.31", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "11.96", y: "12.63", width: "0.42", height: "6.42", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "14.24", y: "13.94", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "20.85", y: "12.63", width: "0.42", height: "6.67", rx: "0.21", fill: "#7CB0EF" }), /* @__PURE__ */ React.createElement("rect", { x: "18.65", y: "13.9", width: "0.42", height: "6.67", rx: "0.21", fill: "#7CB0EF" }))), /* @__PURE__ */ React.createElement("div", { className: "leading-none" }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.02em" } }, "Container", /* @__PURE__ */ React.createElement("span", { style: { color: C.accent } }, "Load")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.faint, marginTop: 4 } }, T.sub)))), /* @__PURE__ */ React.createElement("div", { className: "kopf-plan flex items-center justify-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("input", { value: planName, onChange: (e) => setPlanName(e.target.value.slice(0, 60)), placeholder: T.planName, title: T.planNameTitle, spellCheck: false, onKeyDown: (e) => { if (e.key === "Enter") { e.currentTarget.blur(); savePlanQuick(); } }, className: "planname text-center rounded-lg px-3 py-1 min-w-0", style: { background: "transparent", border: "1px solid transparent", color: C.text, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.semi, outline: "none", transition: "border-color .15s, background .15s" }, onFocus: (e) => { e.target.style.borderColor = hexA(C.accent, 0.5); e.target.style.background = C.field; }, onBlur: (e) => { e.target.style.borderColor = "transparent"; e.target.style.background = "transparent"; } }), /* @__PURE__ */ React.createElement("button", { onClick: savePlanQuick, title: T.plansSaveTitle, "aria-label": T.plansSaveTitle, className: "flex items-center gap-2 px-3 py-1 rounded-lg transition hover:brightness-125 flex-shrink-0", style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, color: C.dim, background: "transparent", border: `1px solid ${C.line}`, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" }), /* @__PURE__ */ React.createElement("path", { d: "M17 21v-8H7v8M7 3v5h8" })), /* @__PURE__ */ React.createElement("span", { className: "kopf-wort-s" }, T.plansSave))),/* @__PURE__ */ React.createElement("div", { className: "kopf-rechts" }, /* @__PURE__ */ React.createElement("div", { className: "kopf-aktionen flex items-center gap-2 relative" }, !EMBEDDED && kopfAusgaben, /* @__PURE__ */ React.createElement("button", { onClick: manualMode ? void 0 : doShare, disabled: manualMode, title: manualMode ? T.manualExportOff : T.shareTitle, className: "flex items-center gap-1 px-3 py-1 rounded-lg transition hover:brightness-125 whitespace-nowrap", style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, letterSpacing: "0.01em", color: C.onAcc, background: C.accent, border: `1px solid ${C.accent}`, fontWeight: FW.bold, opacity: manualMode ? 0.4 : 1, cursor: manualMode ? "default" : "pointer" } }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "5", r: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: "6", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "19", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" })), T.shareBtn), /* @__PURE__ */ React.createElement("span", { style: { position: "relative", display: "inline-flex" } },
+           Wuerfel aus favicon.svg, und kein Element trug die Klasse noch. */`), /* @__PURE__ */ React.createElement("header", { ref: kopfRef, className: "kopf px-4 sm:px-6 py-3 relative", style: { borderBottom: `1px solid ${C.hairline}` } }, /* @__PURE__ */ React.createElement("div", { className: "kopf-marke flex items-center gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("a", { href: EMBEDDED ? void 0 : homeHref, className: "brandlogo flex items-center gap-3", style: EMBEDDED ? void 0 : { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 flex items-center justify-center flex-shrink-0" }, /* @__PURE__ */ React.createElement("svg", { className: "cl-marke", width: "36", height: "36", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("polygon", { points: "7.28,1.55 23.2,10.74 16.72,14.48 0.8,5.29", fill: "#9CCBFF", className: "cl-cube" }), /* @__PURE__ */ React.createElement("polygon", { points: "0.8,13.26 16.72,22.45 16.72,14.48 0.8,5.29", fill: "#2E8FFF" }), /* @__PURE__ */ React.createElement("polygon", { points: "23.2,18.71 16.72,22.45 16.72,14.48 23.2,10.74", fill: "#1A5FBF" }), /* @__PURE__ */ React.createElement("rect", { x: "2.86", y: "7.37", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "5.14", y: "8.69", width: "0.42", height: "6.42", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "7.41", y: "10", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "9.69", y: "11.31", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "11.96", y: "12.63", width: "0.42", height: "6.42", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "14.24", y: "13.94", width: "0.42", height: "6.43", rx: "0.21", fill: "#2375DC" }), /* @__PURE__ */ React.createElement("rect", { x: "20.85", y: "12.63", width: "0.42", height: "6.67", rx: "0.21", fill: "#7CB0EF" }), /* @__PURE__ */ React.createElement("rect", { x: "18.65", y: "13.9", width: "0.42", height: "6.67", rx: "0.21", fill: "#7CB0EF" }))), /* @__PURE__ */ React.createElement("div", { className: "leading-none" }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.h3, fontWeight: FW.bold, letterSpacing: "-0.02em" } }, "Container", /* @__PURE__ */ React.createElement("span", { style: { color: C.accent } }, "Load")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, fontWeight: FW.label, letterSpacing: "0", textTransform: "none", color: C.faint, marginTop: 4 } }, T.sub)))), /* @__PURE__ */ React.createElement("div", { className: "kopf-plan flex items-center justify-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("input", { value: planName, onChange: (e) => setPlanName(e.target.value.slice(0, 60)), placeholder: T.planName, title: T.planNameTitle, spellCheck: false, onKeyDown: (e) => { if (e.key === "Enter") { e.currentTarget.blur(); savePlanQuick(); } }, className: "planname text-center rounded-lg px-3 py-1 min-w-0", style: { background: "transparent", border: "1px solid transparent", color: C.text, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.semi, outline: "none", transition: "border-color .15s, background .15s" }, onFocus: (e) => { e.target.style.borderColor = hexA(C.accent, 0.5); e.target.style.background = C.field; }, onBlur: (e) => { e.target.style.borderColor = "transparent"; e.target.style.background = "transparent"; } }), /* @__PURE__ */ React.createElement("button", { onClick: savePlanQuick, title: T.plansSaveTitle, "aria-label": T.plansSaveTitle, className: "flex items-center gap-2 px-3 py-1 rounded-lg transition hover:brightness-125 flex-shrink-0", style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, color: C.dim, background: "transparent", border: `1px solid ${C.line}`, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" }), /* @__PURE__ */ React.createElement("path", { d: "M17 21v-8H7v8M7 3v5h8" })), /* @__PURE__ */ React.createElement("span", { className: "kopf-wort-s" }, T.plansSave))),/* @__PURE__ */ React.createElement("div", { className: "kopf-rechts" }, /* @__PURE__ */ React.createElement("div", { className: "kopf-aktionen flex items-center gap-2 relative" }, !EMBEDDED && kopfAusgaben, /* @__PURE__ */ React.createElement("button", { onClick: manualMode ? void 0 : doShare, disabled: manualMode, title: manualMode ? T.manualExportOff : T.shareTitle, className: "flex items-center gap-1 px-3 py-1 rounded-lg transition hover:brightness-125 whitespace-nowrap", style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, letterSpacing: "0.01em", color: C.onAcc, background: C.accent, border: `1px solid ${C.accent}`, fontWeight: FW.bold, opacity: manualMode ? 0.4 : 1, cursor: manualMode ? "default" : "pointer" } }, /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "5", r: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: "6", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: "18", cy: "19", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" })), T.shareBtn), /* @__PURE__ */ React.createElement("span", { style: { position: "relative", display: "inline-flex" } },
       /* @__PURE__ */ React.createElement("button", { onClick: () => setMenuOpen((o) => !o), title: T.moreMenu, "aria-expanded": menuOpen ? "true" : "false", className: "px-3 py-1 rounded-lg transition hover:brightness-125", style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.bold, letterSpacing: "0.06em", lineHeight: 1.35, color: menuOpen ? C.accText : C.dim, background: menuOpen ? hexA(C.accent, 0.1) : "transparent", border: `1px solid ${menuOpen ? hexA(C.accent, 0.4) : C.line}`, cursor: "pointer" } }, "\u2026"),
       menuOpen && /* @__PURE__ */ React.createElement(React.Fragment, null,
         /* @__PURE__ */ React.createElement("div", { onClick: () => setMenuOpen(false), style: { position: "fixed", inset: 0, zIndex: 40 } }),
@@ -12296,10 +12294,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       // Trennlinie: links davon steht, was man MIT DEM PLAN tut, rechts davon, wie die Oberflaeche
       // aussieht. Vorher standen Hell/Dunkel und Sprache direkt neben Ladevorschlag, Bild, VGM.
       !EMBEDDED && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "kopf-strich", style: { background: C.lineHi } }),
-      !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "kopf-einst flex items-center gap-2" }, themaSchalter, sprachWahl))), fassungEl, vmEl, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col lg:flex-row flex-1 min-h-0 gap-3 p-3" }, /* Auf dem Telefon steht die 3D-Ansicht ZUERST (order-Klassen): wer einen geteilten
+      !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "kopf-einst flex items-center gap-2" }, themaSchalter, sprachWahl))), fassungEl, vmEl, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col lg:flex-row flex-1 min-h-0" }, /* Auf dem Telefon steht die 3D-Ansicht ZUERST (order-Klassen): wer einen geteilten
        Plan an der Rampe oeffnet, will den Plan sehen, nicht erst durch Container-Wahl und
        Ladungsliste scrollen. Ab lg gilt wieder die Dokument-Reihenfolge (Spalten). */
-    /* @__PURE__ */ React.createElement("aside", { className: "order-2 lg:order-none w-full lg:w-[336px] lg:flex-shrink-0 lg:min-h-0 lg:overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-6" }, /* @__PURE__ */ React.createElement(Seg, { items: [["sea", T.domSea], ["road", T.domRoad]], value: domain, onPick: switchDomain, accentOf: (d) => d === "road" ? C.teal : C.accent })), domain === "road" ? /* @__PURE__ */ React.createElement(VehiclePicker, { preset, applyPreset, container, setCont, T, AC, unit }) : /* @__PURE__ */ React.createElement(ContainerPicker, { preset, applyPreset, container, setCont, T, carrier, pickCarrier, unit }), !wide && !manualMode && cargoEl, domain === "sea" && (() => { const recDisabled = cargo.reduce((s, t) => s + Math.max(0, num(t.qty)), 0) === 0; return /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: recDisabled, onClick: openRec }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M9 18h6M10 21h4" }), /* @__PURE__ */ React.createElement("path", { d: "M12 3a6 6 0 0 0-3.4 10.9c.7.5 1.1 1.3 1.2 2.1h4.4c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" })), T.recBtn)); })(), /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: !sichtPlaced.length, onClick: () => setSichOpen(true) }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z" }), /* @__PURE__ */ React.createElement("path", { d: "M9 11.5l2 2 4-4" })), T.sichBtn)), !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: chatOffen ? "accent" : "primary", size: "l", wide: true, style: chatOffen ? void 0 : { background: STEVIE.gelb, color: STEVIE.tinte }, onClick: () => { if (!chatOffen) { zaehl("stevie-geoeffnet"); setChatMini(false); } setChatOffen((o) => !o); } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: ICO.m }), T.chatBtn)), domain === "sea" && /* @__PURE__ */ React.createElement(ManualPanel, { manualMode, manualToggle, cargo, manualPlaced, manualArmed, manualArm, manualRot, setManualRot, manualSel, manualRemoveSel, manualRotateSel, manualNudge, manualClear, manualLoadAuto, manualUndoLast, manualUndoLen: manualUndo.length, hasAutoResult: !!(rohResult && rohResult.chain && rohResult.chain[0] && rohResult.chain[0].placed && rohResult.chain[0].placed.length), manualChain, manualAddSlot, manualDropSlot, manualAutoFill, fokus, onFokus: setFokus, T, C }), !wide && manualMode && cargoEl), /* @__PURE__ */ React.createElement("main", { className: "order-1 lg:order-none flex-1 min-w-0 min-h-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1 min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden", style: { borderRadius: R.l, boxShadow: `${C.schatten}, inset 0 0 0 1px rgba(0,0,0,0.35)` } }, /* @__PURE__ */ React.createElement(Viewport, { container, result, preset, overrides: chainOverride, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi: manualArmed, manualRot, manualSel, onManualPlace: manualPlace, onManualSelect: manualSelect, onManualMove: manualMove, shotRef, fokus, onFokus: setFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }), wide && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { left: 16, right: 16, bottom: 40, zIndex: 6, borderRadius: R.l, overflow: "hidden", background: hexA(C.glass, 0.85), backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: `1px solid ${hexA(C.lineHi, 0.55)}`, boxShadow: C.schatten } }, leisteEl(true)), stevieLauncher && /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("stevie-geoeffnet"); setChatMini(false); setChatOffen(true); }, "aria-label": T.chatBtn, title: T.chatBtn, className: "absolute flex items-center justify-center clrise stevie-puls hover:brightness-110", style: { right: 16, bottom: buehneUnten + (stevieHoch ? untenHoch : 0), transition: "bottom .25s, filter .18s", zIndex: 8, width: 56, height: 56, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: 28 })), chatOffen && !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col clrise", style: { right: 16, bottom: buehneUnten, width: "min(400px, calc(100% - 32px))", maxHeight: "min(60%, 460px)", zIndex: 8, background: hexA(C.chrome, 0.72), backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: `1px solid ${hexA(STEVIE.gelb, 0.4)}`, borderRadius: R.l, boxShadow: "0 24px 70px -18px rgba(0,0,0,0.9)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-3", style: { background: hexA(STEVIE.gelb, 0.08), borderBottom: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: `${R.l}px ${R.l}px 0 0` } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: SP.xxl }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.lead, fontWeight: FW.bold, color: C.text, lineHeight: 1.15 } }, T.chatTitle), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.dim, lineHeight: 1.3 } }, T.chatRolle)), /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.bold, color: STEVIE.gelb, background: hexA(STEVIE.gelb, 0.14) } }, "Beta"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatMini((m) => !m), "aria-label": chatMini ? T.chatGross : T.chatKlein, title: chatMini ? T.chatGross : T.chatKlein, className: "ml-auto w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, chatMini ? "▴" : "–"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatOffen(false), "aria-label": T.close, className: "w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, "\xD7")), !chatMini && /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2", style: { minHeight: 150 } }, chatVerlauf.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2", style: { maxWidth: "88%" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, borderRadius: "16px 16px 16px 4px" } }, T.chatIntro)), chatVerlauf.map((m, mi) => m.rolle === "nutzer" ? /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-end", style: { maxWidth: "82%", alignSelf: "flex-end" } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.semi, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 4px 16px" } }, m.text)) : /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-start flex items-end gap-2", style: { maxWidth: "88%", alignSelf: "flex-start" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 16px 4px" } }, m.text), m.chips && m.chips.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-1" }, m.chips.map((ch, ci) => /* @__PURE__ */ React.createElement("span", { key: ci, className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.semi, color: C.good, background: hexA(C.good, 0.12) } }, "✓ " + ch)))))), chatBusy && /* @__PURE__ */ React.createElement("div", { className: "self-start flex items-end gap-2", "aria-label": T.chatDenkt, title: T.chatDenkt }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "stevie-tipp px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: "16px 16px 16px 4px", lineHeight: 1 } }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null))), chatFehler && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-3 py-2", style: { background: hexA(C.warn, 0.12), border: `1px solid ${hexA(C.warn, 0.4)}`, color: C.warn, fontSize: FS.small, fontWeight: FW.semi } }, chatFehler), /* @__PURE__ */ React.createElement("div", { ref: chatEndeRef })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3", style: { borderTop: `1px solid ${hexA(STEVIE.gelb, 0.18)}` } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { value: chatEingabe, "data-plan-undo": "1", onChange: (e) => setChatEingabe(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") chatSenden(); }, placeholder: T.chatPh, className: "flex-1 px-4 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${C.fieldBorder}`, color: C.text, fontSize: FS.small, outline: "none", borderRadius: 999 } }), /* @__PURE__ */ React.createElement("button", { onClick: chatSenden, disabled: chatBusy || !chatEingabe.trim(), className: "transition hover:brightness-110", style: { padding: `${SP.s}px ${SP.l}px`, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.bold, cursor: chatBusy || !chatEingabe.trim() ? "default" : "pointer", opacity: chatBusy || !chatEingabe.trim() ? 0.5 : 1 } }, T.chatSenden)), !chatMini && /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.4 } }, T.chatHinweis))), !handy && result.oog && oogEl(true), !manualMode && achsRuecke > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-4 clrise", style: { zIndex: 6, maxWidth: "min(340px, calc(100% - 140px))" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { background: C.glass, border: `1px solid ${hexA(AC, 0.5)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.soft } }, T.axleShiftBild(achsRuecke / 100)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("achslast-ansehen"); setAchsKino((v) => ({ n: (v ? v.n : 0) + 1, slot: fokusSlot ? fokus : 0, cm: achsRuecke })); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.label, fontWeight: FW.semi, cursor: "pointer" } }, T.axleKino))), doorFails.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 rounded-2xl px-4 py-2", style: { background: hexA(C.warnGlas, 0.9), border: `1px solid ${hexA(C.warn, 0.55)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: FS.lead, fontWeight: FW.bold, color: C.warn, lineHeight: 1 } }, "!"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.3, color: C.warnSoft, maxWidth: 250 } }, otDach ? T.doorWarnOT(doorFails.length) : T.doorWarn(doorFails.length), " \xB7 ", otDach ? T.doorHintOT(otDach.l, otDach.w) : T.doorHint(doorOpening.w, doorOpening.h)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("tuer-warum"); setTuerKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.doorWhy))), !manualMode && zeigeBanner && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(result.rotHintAll ? C.accent : empfBesser || (sug && (sug.type === "single" || sug.type === "equip")) ? C.hint : C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.h3 } }, result.rotHintAll ? "\u21BB" : "\u2192"), /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, result.rotHintAll && T.recRot(preset), !result.rotHintAll && empfBesser && T.recBetter(sugLabel), !result.rotHintAll && !empfBesser && sug && sug.type === "single" && T.recSingle(sug.name), !result.rotHintAll && !empfBesser && sug && sug.type === "multi" && T.recMulti(sugLabel), !result.rotHintAll && sug && sug.type === "toobig" && T.recTooBig(sug.item), !result.rotHintAll && sug && sug.type === "tooheavy" && T.recTooHeavy(sug.item), !result.rotHintAll && sug && sug.type === "vehicles" && T.recVehicles(sug.count, sug.name), !result.rotHintAll && sug && sug.type === "equip" && T.recEquip(sug.name, sug.reason), !result.rotHintAll && !sug && T.recNoFit(offenGesamt)), result.rotHintAll && /* @__PURE__ */ React.createElement("button", { onClick: enableAllRotate, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.rotOn), !result.rotHintAll && sug && sug.type === "single" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "equip" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "multi" && sug.combo && sug.combo.length > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => uebernehmeKombi(sug.combo), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply))), !manualMode && !zeigeBanner && !teilenAnstossAktiv && sichWarnzahl > 0 && !sichBannerWeg && !sichZeige && !sichOpen && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.sichBanner(sichWarnzahl)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.sichBtn), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichBannerWeg(true), "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×"))), !manualMode && sichZeige && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: R.s, background: hexA(C.warn, 0.55), border: `1px solid ${C.warn}`, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.small, color: C.soft, fontWeight: FW.semi, whiteSpace: "nowrap" } }, T.sichChip((sichZonen || []).length)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.small, fontWeight: FW.semi, cursor: "pointer" } }, T.railDetails), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichZeige(false), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: "none", border: 0, color: C.faint, fontSize: FS.small, cursor: "pointer" } }, T.sichChipZu))), teilenAnstossAktiv && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.accent, 0.45)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.teilenNudge), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("teilen-anstoss"); doShare(); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.teilenNudgeBtn), /* @__PURE__ */ React.createElement("button", { onClick: teilenNudgeWeg, "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "\xD7")))), handy && result.oog && oogEl(false), /* @__PURE__ */ railEl), wide && /* @__PURE__ */ React.createElement("aside", { key: "cargo", className: "w-[352px] flex-shrink-0 min-h-0 overflow-y-auto", style: { background: C.surface, borderRadius: R.l, boxShadow: C.schatten } }, cargoEl)), shareBar && /* @__PURE__ */ React.createElement("div", { className: "px-6 py-2 flex items-center justify-center gap-3 flex-wrap", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, color: C.dim } }, /* @__PURE__ */ React.createElement("span", null, T.shareBar), /* @__PURE__ */ React.createElement("a", { href: "/app" + (LANG === "de" ? "" : "?lang=" + LANG), className: "px-2 py-2 lg:px-0 lg:py-0", style: { color: C.accent, fontWeight: FW.semi, textDecoration: "none", whiteSpace: "nowrap" } }, T.shareBarBtn), /* @__PURE__ */ React.createElement("button", { onClick: shareBarWeg, "aria-label": T.cancel, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×")), rampeEl, /* @__PURE__ */ React.createElement("footer", { className: "px-6 py-3 flex items-center justify-between gap-4", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, fontWeight: 400, color: C.faint, letterSpacing: "0" } }, /* @__PURE__ */ React.createElement("span", null, (domain === "road" ? T.footLRoad : T.footL).replace(/cm \xB7 kg$/, zollModus ? "in \xB7 lb" : "cm \xB7 kg")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center", style: { gap: SP.s } },
+    /* @__PURE__ */ React.createElement("aside", { className: "order-2 lg:order-none w-full lg:w-[336px] lg:flex-shrink-0 lg:min-h-0 lg:overflow-y-auto border-t lg:border-t-0 lg:border-r", style: { background: C.surface, borderColor: C.hairline } }, /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-6" }, /* @__PURE__ */ React.createElement(Seg, { items: [["sea", T.domSea], ["road", T.domRoad]], value: domain, onPick: switchDomain, accentOf: (d) => d === "road" ? C.teal : C.accent })), domain === "road" ? /* @__PURE__ */ React.createElement(VehiclePicker, { preset, applyPreset, container, setCont, T, AC, unit }) : /* @__PURE__ */ React.createElement(ContainerPicker, { preset, applyPreset, container, setCont, T, carrier, pickCarrier, unit }), !wide && !manualMode && cargoEl, domain === "sea" && (() => { const recDisabled = cargo.reduce((s, t) => s + Math.max(0, num(t.qty)), 0) === 0; return /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: recDisabled, onClick: openRec }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M9 18h6M10 21h4" }), /* @__PURE__ */ React.createElement("path", { d: "M12 3a6 6 0 0 0-3.4 10.9c.7.5 1.1 1.3 1.2 2.1h4.4c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" })), T.recBtn)); })(), /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: "accent", wide: true, disabled: !sichtPlaced.length, onClick: () => setSichOpen(true) }, /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6l7-3z" }), /* @__PURE__ */ React.createElement("path", { d: "M9 11.5l2 2 4-4" })), T.sichBtn)), !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "px-6 pt-4" }, /* @__PURE__ */ React.createElement(Btn, { variant: chatOffen ? "accent" : "ghost", size: "l", wide: true, onClick: () => { if (!chatOffen) { zaehl("stevie-geoeffnet"); setChatMini(false); } setChatOffen((o) => !o); } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: ICO.m }), T.chatBtn)), domain === "sea" && /* @__PURE__ */ React.createElement(ManualPanel, { manualMode, manualToggle, cargo, manualPlaced, manualArmed, manualArm, manualRot, setManualRot, manualSel, manualRemoveSel, manualRotateSel, manualNudge, manualClear, manualLoadAuto, manualUndoLast, manualUndoLen: manualUndo.length, hasAutoResult: !!(rohResult && rohResult.chain && rohResult.chain[0] && rohResult.chain[0].placed && rohResult.chain[0].placed.length), manualChain, manualAddSlot, manualDropSlot, manualAutoFill, fokus, onFokus: setFokus, T, C }), !wide && manualMode && cargoEl), /* @__PURE__ */ React.createElement("main", { className: "order-1 lg:order-none flex-1 min-w-0 min-h-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1 min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden" }, /* @__PURE__ */ React.createElement(Viewport, { container, result, preset, overrides: chainOverride, onSlotType, domain, cargo, manualMode, manualPlaced, manualArmedTi: manualArmed, manualRot, manualSel, onManualPlace: manualPlace, onManualSelect: manualSelect, onManualMove: manualMove, shotRef, fokus, onFokus: setFokus, sichZonen, zeigeNummern, setZeigeNummern, tuerKino, oogKino, achsKino, thema }), wide && /* @__PURE__ */ React.createElement("div", { className: "absolute clrise", style: { left: 0, right: 0, bottom: 0, zIndex: 6, overflow: "hidden", background: C.glass, borderTop: `1px solid ${C.hairline}` } }, leisteEl(true)), stevieLauncher && /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("stevie-geoeffnet"); setChatMini(false); setChatOffen(true); }, "aria-label": T.chatBtn, title: T.chatBtn, className: "absolute flex items-center justify-center clrise stevie-puls hover:brightness-110", style: { right: 16, bottom: buehneUnten + (stevieHoch ? untenHoch : 0), transition: "bottom .25s, filter .18s", zIndex: 8, width: 56, height: 56, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: 28 })), chatOffen && !EMBEDDED && /* @__PURE__ */ React.createElement("div", { className: "absolute flex flex-col clrise", style: { right: 16, bottom: buehneUnten, width: "min(400px, calc(100% - 32px))", maxHeight: "min(60%, 460px)", zIndex: 8, background: hexA(C.chrome, 0.72), backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: `1px solid ${hexA(STEVIE.gelb, 0.4)}`, borderRadius: R.l, boxShadow: "0 24px 70px -18px rgba(0,0,0,0.9)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-3", style: { background: hexA(STEVIE.gelb, 0.08), borderBottom: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: `${R.l}px ${R.l}px 0 0` } }, /* @__PURE__ */ React.createElement(StevieKopf, { s: SP.xxl }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.lead, fontWeight: FW.bold, color: C.text, lineHeight: 1.15 } }, T.chatTitle), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.dim, lineHeight: 1.3 } }, T.chatRolle)), /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.bold, color: STEVIE.gelb, background: hexA(STEVIE.gelb, 0.14) } }, "Beta"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatMini((m) => !m), "aria-label": chatMini ? T.chatGross : T.chatKlein, title: chatMini ? T.chatGross : T.chatKlein, className: "ml-auto w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, chatMini ? "▴" : "–"), /* @__PURE__ */ React.createElement("button", { onClick: () => setChatOffen(false), "aria-label": T.close, className: "w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: "transparent", border: 0, color: C.dim, fontSize: FS.h3, lineHeight: 1, cursor: "pointer" } }, "\xD7")), !chatMini && /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2", style: { minHeight: 150 } }, chatVerlauf.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2", style: { maxWidth: "88%" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, borderRadius: "16px 16px 16px 4px" } }, T.chatIntro)), chatVerlauf.map((m, mi) => m.rolle === "nutzer" ? /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-end", style: { maxWidth: "82%", alignSelf: "flex-end" } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.semi, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 4px 16px" } }, m.text)) : /* @__PURE__ */ React.createElement("div", { key: mi, className: "self-start flex items-end gap-2", style: { maxWidth: "88%", alignSelf: "flex-start" } }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, color: C.text, fontSize: FS.small, lineHeight: 1.5, whiteSpace: "pre-wrap", borderRadius: "16px 16px 16px 4px" } }, m.text), m.chips && m.chips.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-1" }, m.chips.map((ch, ci) => /* @__PURE__ */ React.createElement("span", { key: ci, className: "px-2 py-1 rounded-lg", style: { fontSize: FS.label, fontWeight: FW.semi, color: C.good, background: hexA(C.good, 0.12) } }, "✓ " + ch)))))), chatBusy && /* @__PURE__ */ React.createElement("div", { className: "self-start flex items-end gap-2", "aria-label": T.chatDenkt, title: T.chatDenkt }, stevieAvatar(), /* @__PURE__ */ React.createElement("div", { className: "stevie-tipp px-3 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${hexA(STEVIE.gelb, 0.22)}`, borderRadius: "16px 16px 16px 4px", lineHeight: 1 } }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null))), chatFehler && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg px-3 py-2", style: { background: hexA(C.warn, 0.12), border: `1px solid ${hexA(C.warn, 0.4)}`, color: C.warn, fontSize: FS.small, fontWeight: FW.semi } }, chatFehler), /* @__PURE__ */ React.createElement("div", { ref: chatEndeRef })), /* @__PURE__ */ React.createElement("div", { className: "px-4 py-3", style: { borderTop: `1px solid ${hexA(STEVIE.gelb, 0.18)}` } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { value: chatEingabe, "data-plan-undo": "1", onChange: (e) => setChatEingabe(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") chatSenden(); }, placeholder: T.chatPh, className: "flex-1 px-4 py-2", style: { background: hexA(C.field, 0.82), border: `1px solid ${C.fieldBorder}`, color: C.text, fontSize: FS.small, outline: "none", borderRadius: 999 } }), /* @__PURE__ */ React.createElement("button", { onClick: chatSenden, disabled: chatBusy || !chatEingabe.trim(), className: "transition hover:brightness-110", style: { padding: `${SP.s}px ${SP.l}px`, borderRadius: 999, background: STEVIE.gelb, color: STEVIE.tinte, border: 0, fontFamily: SANS, fontSize: FS.body, fontWeight: FW.bold, cursor: chatBusy || !chatEingabe.trim() ? "default" : "pointer", opacity: chatBusy || !chatEingabe.trim() ? 0.5 : 1 } }, T.chatSenden)), !chatMini && /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.4 } }, T.chatHinweis))), !handy && result.oog && oogEl(true), !manualMode && achsRuecke > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-4 clrise", style: { zIndex: 6, maxWidth: "min(340px, calc(100% - 140px))" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { background: C.glass, border: `1px solid ${hexA(AC, 0.5)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.35, color: C.soft } }, T.axleShiftBild(achsRuecke / 100)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("achslast-ansehen"); setAchsKino((v) => ({ n: (v ? v.n : 0) + 1, slot: fokusSlot ? fokus : 0, cm: achsRuecke })); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.label, fontWeight: FW.semi, cursor: "pointer" } }, T.axleKino))), doorFails.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "absolute top-4 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 rounded-2xl px-4 py-2", style: { background: hexA(C.warnGlas, 0.9), border: `1px solid ${hexA(C.warn, 0.55)}`, boxShadow: "0 10px 30px -10px rgba(0,0,0,0.6)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: FS.lead, fontWeight: FW.bold, color: C.warn, lineHeight: 1 } }, "!"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, lineHeight: 1.3, color: C.warnSoft, maxWidth: 250 } }, otDach ? T.doorWarnOT(doorFails.length) : T.doorWarn(doorFails.length), " \xB7 ", otDach ? T.doorHintOT(otDach.l, otDach.w) : T.doorHint(doorOpening.w, doorOpening.h)), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("tuer-warum"); setTuerKino((k) => k + 1); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.label, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.doorWhy))), !manualMode && zeigeBanner && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(result.rotHintAll ? C.accent : empfBesser || (sug && (sug.type === "single" || sug.type === "equip")) ? C.hint : C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.h3 } }, result.rotHintAll ? "\u21BB" : "\u2192"), /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, result.rotHintAll && T.recRot(preset), !result.rotHintAll && empfBesser && T.recBetter(sugLabel), !result.rotHintAll && !empfBesser && sug && sug.type === "single" && T.recSingle(sug.name), !result.rotHintAll && !empfBesser && sug && sug.type === "multi" && T.recMulti(sugLabel), !result.rotHintAll && sug && sug.type === "toobig" && T.recTooBig(sug.item), !result.rotHintAll && sug && sug.type === "tooheavy" && T.recTooHeavy(sug.item), !result.rotHintAll && sug && sug.type === "vehicles" && T.recVehicles(sug.count, sug.name), !result.rotHintAll && sug && sug.type === "equip" && T.recEquip(sug.name, sug.reason), !result.rotHintAll && !sug && T.recNoFit(offenGesamt)), result.rotHintAll && /* @__PURE__ */ React.createElement("button", { onClick: enableAllRotate, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.rotOn), !result.rotHintAll && sug && sug.type === "single" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "equip" && /* @__PURE__ */ React.createElement("button", { onClick: () => applyPreset(sug.name), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply), !result.rotHintAll && sug && sug.type === "multi" && sug.combo && sug.combo.length > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => uebernehmeKombi(sug.combo), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.hint, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.apply))), !manualMode && !zeigeBanner && !teilenAnstossAktiv && sichWarnzahl > 0 && !sichBannerWeg && !sichZeige && !sichOpen && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.sichBanner(sichWarnzahl)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.warn, color: C.onWarn, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.sichBtn), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichBannerWeg(true), "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×"))), !manualMode && sichZeige && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-2", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.warn, 0.5)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: R.s, background: hexA(C.warn, 0.55), border: `1px solid ${C.warn}`, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: FS.small, color: C.soft, fontWeight: FW.semi, whiteSpace: "nowrap" } }, T.sichChip((sichZonen || []).length)), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichOpen(true), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.raised, border: `1px solid ${C.lineHi}`, color: C.text, fontSize: FS.small, fontWeight: FW.semi, cursor: "pointer" } }, T.railDetails), /* @__PURE__ */ React.createElement("button", { onClick: () => setSichZeige(false), className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: "none", border: 0, color: C.faint, fontSize: FS.small, cursor: "pointer" } }, T.sichChipZu))), teilenAnstossAktiv && /* @__PURE__ */ React.createElement("div", { ref: untenRef, className: "absolute left-4 right-4 flex justify-center clrise", style: { pointerEvents: "none", bottom: buehneUnten } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 rounded-2xl px-4 py-3 max-w-[560px]", style: { pointerEvents: "auto", background: C.glass, border: `1px solid ${hexA(C.accent, 0.45)}`, boxShadow: "0 14px 40px -12px rgba(0,0,0,0.8)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex-1", style: { fontSize: FS.small, lineHeight: 1.35, color: C.soft } }, T.teilenNudge), /* @__PURE__ */ React.createElement("button", { onClick: () => { zaehl("teilen-anstoss"); doShare(); }, className: "px-3 py-2 rounded-lg whitespace-nowrap transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold, border: 0, cursor: "pointer" } }, T.teilenNudgeBtn), /* @__PURE__ */ React.createElement("button", { onClick: teilenNudgeWeg, "aria-label": T.close, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "\xD7")))), handy && result.oog && oogEl(false), /* @__PURE__ */ railEl), wide && /* @__PURE__ */ React.createElement("aside", { key: "cargo", className: "w-[352px] flex-shrink-0 min-h-0 overflow-y-auto border-l", style: { background: C.surface, borderColor: C.hairline } }, cargoEl)), shareBar && /* @__PURE__ */ React.createElement("div", { className: "px-6 py-2 flex items-center justify-center gap-3 flex-wrap", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, color: C.dim } }, /* @__PURE__ */ React.createElement("span", null, T.shareBar), /* @__PURE__ */ React.createElement("a", { href: "/app" + (LANG === "de" ? "" : "?lang=" + LANG), className: "px-2 py-2 lg:px-0 lg:py-0", style: { color: C.accent, fontWeight: FW.semi, textDecoration: "none", whiteSpace: "nowrap" } }, T.shareBarBtn), /* @__PURE__ */ React.createElement("button", { onClick: shareBarWeg, "aria-label": T.cancel, className: "px-2 py-2 lg:px-2 lg:py-1", style: { background: "none", border: 0, color: C.faint, cursor: "pointer", fontSize: FS.body, lineHeight: 1 } }, "×")), rampeEl, /* @__PURE__ */ React.createElement("footer", { className: "px-6 py-3 flex items-center justify-between gap-4", style: { borderTop: `1px solid ${C.hairline}`, fontFamily: SANS, fontSize: FS.label, fontWeight: 400, color: C.faint, letterSpacing: "0" } }, /* @__PURE__ */ React.createElement("span", null, (domain === "road" ? T.footLRoad : T.footL).replace(/cm \xB7 kg$/, zollModus ? "in \xB7 lb" : "cm \xB7 kg")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center", style: { gap: SP.s } },
           /* @__PURE__ */ React.createElement("span", null, T.footR),
           // Der Weg zurueck. Er stand hier als unterstrichene Textstelle in derselben Farbe wie
           // die Fusszeile drumherum -- gemeldet als "zu unscheinbar", und das war er auch:
@@ -12590,7 +12588,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
 
       // Je Kartontyp eine Kennfarbe — dieselbe Bedeutung wie in der Ladungsliste.
       const mats = {}, eMat = new THREE.LineBasicMaterial({ color: 1712194, transparent: true, opacity: 0.65 });
-      const matFor = (ti) => mats[ti] || (mats[ti] = new THREE.MeshStandardMaterial({ color: new THREE.Color(TYPE_COLORS_AUTO[ti % TYPE_COLORS_AUTO.length]), roughness: 0.62, metalness: 0.08 }));
+      const matFor = (ti) => mats[ti] || (mats[ti] = new THREE.MeshStandardMaterial({ color: new THREE.Color(TYPE_COLORS_AUTO[ti % TYPE_COLORS_AUTO.length]), roughness: 0.55, metalness: 0.04 }));
       let total = 0;
       for (const lay of B.layers) total += lay.count;
       const withEdges = total <= 400;

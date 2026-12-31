@@ -130,6 +130,15 @@ Jarek: *„ich finde den ‚Würfel‘ etwas unpassend und zu klein.“* Aus zwe
 - **Stevie behält seine Blautöne** (`#165780` / `#0F3C60` — die des alten Würfels); die Ausnahmeliste in `test/design-system` führt sie jetzt als seine.
 - Gebaut aus dem Entwurfsskript im Scratchpad (`marke.py`); wer die Marke ändert, ändert `favicon.svg` und zieht die übrigen Stellen nach — die Tests (`container-wissen`, `vorschaubild`, `vgm`, `design-system`) melden, wo sie abweicht. Im Browser angesehen: Rechner hell/dunkel bei 1440 und 390 px, Startseite hell/dunkel/Telefon, Wissensseite, englischer Guide, Impressum, Teilen-Seite, VGM-Blatt, Bild-Export.
 
+### Der Look „Schwarz" (Jareks Wahl aus drei Entwürfen, 31.12.26)
+Jarek: *„vor allem schwarz dunkel sieht cool aus"*. **Wo ältere Abschnitte Farben, Radien, Schriften oder das Karten-Layout des Rechners anders beschreiben, gilt dieser hier.**
+
+- **Echtes Schwarz, kein Blaustich.** Dunkel `#000000` mit weißer Aktionsfarbe, hell umgekehrt. Bunt ist nur, was etwas bedeutet: Ladung, Status, Stevie, die Marke im Kopf.
+- **Bündig statt Karten.** Spalten, Bühne und Fuß stoßen aneinander, getrennt durch `C.hairline`; keine Schatten außer bei Dialogen (`schattenTief`). Die Ergebnis-Leiste liegt ab `wide` randlos unten in der Bühne, `buehneUnten` ist dort 112 (Leiste 70, darüber der Bedienhinweis).
+- **`R` ist 6 / 10, die Schrift Geist und Geist Mono** (Google Fonts, wie zuvor Archivo). Die Druckvorlage behält ihre eigenen Schriften.
+- **Auf Schwarz verschwindet Dunkles.** Packstücke mit sehr dunkler Kennfarbe bekommen graue statt schwarzer Kanten (`edgeHell`), die Zugmaschine hat eigene Töne in `B` (`kabine`, `reifen`, `felge`). Wer etwas Neues in die Bühne stellt, prüft es im Dunkeln.
+- **Nur der Rechner.** Startseite, Wissens- und Randseiten, `share.html`, Manifest und Vorschaubilder tragen weiter Markenblau auf `#0E1116`; ihre Tests lesen die Werte aus `ratgeber/wissen.css` bzw. `index.html`, nicht mehr aus `app.html`. Ob sie nachziehen, entscheidet Jarek.
+
 ### Hell und Dunkel: zwei Farbsätze, EIN Markenname (UI-Umbau Phase 1, Jareks Go, 29.10.26)
 Jarek wählte aus drei Entwürfen die „Helle Werkbank" (B2) — Phase 1 ist der unsichtbare Unterbau dafür: **alle Farben fließen durch `C`**, und `C` ist die lebende Kopie des aktiven Satzes (`C_DUNKEL` / `C_HELL`, `Object.assign` im Render-Körper von `App()`, VOR allen Kindern). Regeln, die nicht kippen dürfen (`test/thema.test.mjs` + die Farbsatz-Wachen in `test/design-system.test.mjs`):
 
