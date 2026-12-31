@@ -1140,20 +1140,20 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     // schatten: der Bodenschatten ist auf hellem Grund ein grauer Fleck; dort halb so stark.
     dunkel:{idle:0x1B2E45,warn:0x453620,good:0x1B3B31,edge:0x5AA9FF,amb:0.6,schatten:1},
     hell:{idle:0x3875C9,warn:0xE2A64A,good:0x2FA876,edge:0x0E2C57,amb:0.62,schatten:0.5},
-    // Neujahrsedition im Hellen (neujahr.js): Blau und Gruen beissen sich mit dem Sonnenaufgang.
-    // Rot = arbeitet, Gelb = Konflikt, Cremeweiss = geloest; Kanten durchweg weinrot.
-    morgen:{idle:0xD9483B,warn:0xFFE14D,good:0xFFF6E0,edge:0x6E1F2A,amb:0.62,schatten:0.5,kante:0x8E2F3A}
+    // Neujahrsedition (neujahr.js) im Look des Rechners: satte Kisten mit schwarzer Kante im
+    // grauen Gestell. Der Zustand steckt in der Fuellung: blau, orange, gruen.
+    schwarz:{idle:0x3D8BFF,warn:0xFF7A1A,good:0x2BE070,edge:0x9A9A9A,amb:0.62,schatten:0,kante:0x9A9A9A,kiste:0x000000},
+    weiss:{idle:0x3D8BFF,warn:0xFF7A1A,good:0x2BE070,edge:0x2A2A2A,amb:0.62,schatten:0.4,kante:0x2A2A2A,kiste:0x0A0A0A}
   };
-  var HERO_KANTE=0;
+  var HERO_KANTE=0,HERO_KISTE=null;
   function kante(c){return HERO_KANTE&&(c===C_TEAL||c===C_GOOD||c===C_WARN)?HERO_KANTE:c;}
   var heroAmb=null,heroThemaMats=[],HERO_SCHATTEN=1;
   window.clHeroThema=function(t){
-    var morgen=t==='hell'&&document.documentElement.dataset.neujahr!==undefined;
-    var s=HERO_T[morgen?'morgen':t==='hell'?'hell':'dunkel'];
-    F_IDLE=s.idle; F_WARN=s.warn; F_GOOD=s.good; C_BLUEEDGE=s.edge; HERO_SCHATTEN=s.schatten; HERO_KANTE=s.kante||0;
+    var k=(t==='hell'?'hell':'dunkel'), jahr=document.documentElement.dataset.neujahr!==undefined&&(t==='hell'?'weiss':'schwarz');
+    var s=HERO_T[jahr||k];
+    F_IDLE=s.idle; F_WARN=s.warn; F_GOOD=s.good; C_BLUEEDGE=s.edge; HERO_SCHATTEN=s.schatten; HERO_KANTE=s.kante||0; HERO_KISTE=s.kiste===undefined?null:s.kiste;
     if(heroAmb) heroAmb.intensity=s.amb;
-    var k=(t==='hell'?'hell':'dunkel');
-    heroThemaMats.forEach(function(e){e[0].color.setHex(morgen&&e[1].morgen!==undefined?e[1].morgen:e[1][k]);});
+    heroThemaMats.forEach(function(e){e[0].color.setHex(jahr&&e[1][jahr]!==undefined?e[1][jahr]:e[1][k]);});
   };
   window.clHeroThema(document.documentElement.dataset.theme);
 
@@ -1346,7 +1346,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),em));
     root.add(m);
     return {mesh:m,mat:mat,edge:em,
-      tone:function(edgeC,faceC){em.color.setHex(kante(edgeC));mat.color.setHex(faceC);},
+      tone:function(edgeC,faceC){em.color.setHex(HERO_KISTE===null?kante(edgeC):HERO_KISTE);mat.color.setHex(faceC);},
       op:function(o){mat.opacity=o;em.opacity=0.78*o;}};
   }
 
@@ -1364,7 +1364,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     // hellen Design eine eigene graue Platte. In der Tiefe auf W gestaucht; Farbe je Thema
     // ueber material.color (die Vertexfarben bleiben weiss).
     var grid=new THREE.GridHelper(L0,5,0xffffff,0xffffff); grid.scale.z=W/L0; grid.material.transparent=true; grid.material.opacity=0.42; grid.position.y=0.002; grp.add(grid);
-    grid.material.color.setHex(0x222A35); heroThemaMats.push([grid.material,{dunkel:0x222A35,hell:0x9AA6B6,morgen:0xB5654A}]);
+    grid.material.color.setHex(0x222A35); heroThemaMats.push([grid.material,{dunkel:0x222A35,hell:0x9AA6B6,schwarz:0x242424,weiss:0xCFCFCF}]);
     return {grp:grp,edgeMat:edgeMat,endMat:endMat,gridMat:grid.material,
       setLength:function(L,cx){grp.scale.x=L/L0; grp.position.x=(cx===undefined?0:cx);},
       setColor:function(hx){edgeMat.color.setHex(kante(hx)); endMat.color.setHex(kante(hx));},
@@ -1522,7 +1522,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
         shadow=makeShadow(root); shadow.place(L0,CX);
         // Plane und Dachspriegel — das, was am Open Top abgenommen wird.
         roofGrp=new THREE.Group(); root.add(roofGrp);
-        roofMat=new THREE.MeshBasicMaterial({color:0x202B3A,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}); heroThemaMats.push([roofMat,{dunkel:0x202B3A,hell:0xC9D4E2,morgen:0xFFE3B5}]);
+        roofMat=new THREE.MeshBasicMaterial({color:0x202B3A,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}); heroThemaMats.push([roofMat,{dunkel:0x202B3A,hell:0xC9D4E2,schwarz:0x3A3A3A,weiss:0xD4D4D4}]);
         var tarp=new THREE.Mesh(new THREE.PlaneGeometry(L0,W),roofMat); tarp.rotation.x=-Math.PI/2; tarp.position.set(CX,H,0); roofGrp.add(tarp);
         var BV=[]; for(var i=1;i<=4;i++){var bx=CX-L0/2+i*L0/5; BV.push(bx,H,-W/2, bx,H,W/2);}
         BV.push(CX-L0/2,H,0, CX+L0/2,H,0);
@@ -1533,7 +1533,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
         crate=makeBox(root,mL,mH,mW);
         // Kran: Traverse plus Seile. Beides zusammen erklaert, warum es von oben gehen muss.
         spreader=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.055,mW*1.16),
-          (function(){var fm=new THREE.MeshStandardMaterial({color:0x2A3340,metalness:0.5,roughness:0.5,transparent:true,opacity:1}); heroThemaMats.push([fm,{dunkel:0x2A3340,hell:0x9FB0C4,morgen:0xB98A78}]); return fm;})());
+          (function(){var fm=new THREE.MeshStandardMaterial({color:0x2A3340,metalness:0.5,roughness:0.5,transparent:true,opacity:1}); heroThemaMats.push([fm,{dunkel:0x2A3340,hell:0x9FB0C4,schwarz:0x6A6A6A,weiss:0x9A9A9A}]); return fm;})());
         root.add(spreader);
         ropeGeo=new THREE.BufferGeometry(); ropeGeo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(36),3));
         ropes=new THREE.LineSegments(ropeGeo,new THREE.LineBasicMaterial({color:0x6E7F92,transparent:true,opacity:0.9})); root.add(ropes);
@@ -1802,7 +1802,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     heroAmb=new THREE.AmbientLight(0x9fb6d6,0.6); scene.add(heroAmb);
     var key=new THREE.DirectionalLight(0xffffff,1.05); key.position.set(4,6,5); scene.add(key);
     var fillL=new THREE.PointLight(0x2E8FFF,0.7,40); fillL.position.set(-5,2,-2); scene.add(fillL);
-    heroThemaMats.push([fillL,{dunkel:0x2E8FFF,hell:0x2E8FFF,morgen:0xFFB84A}],[heroAmb,{dunkel:0x9fb6d6,hell:0x9fb6d6,morgen:0xFFE0C0}]);
+    heroThemaMats.push([fillL,{dunkel:0x2E8FFF,hell:0x2E8FFF,schwarz:0xFFFFFF,weiss:0xFFFFFF}],[heroAmb,{dunkel:0x9fb6d6,hell:0x9fb6d6,schwarz:0xFFFFFF,weiss:0xFFFFFF}]);
     ACTS.forEach(function(a){ var g=new THREE.Group(); g.visible=false; pivot.add(g); roots.push(g); a.build(g); });
     // ERST nach dem Bau: die Akte legen ihre themenabhaengigen Materialien (Dach, Traverse,
     // Bodenraster) beim Bauen in heroThemaMats ab. Vorher aufgerufen blieben sie im hellen
