@@ -4461,6 +4461,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       rohrKgm: "Gewicht je Meter",
       rohrKgmGerechnet: (v) => "Aus der Wandstärke gerechnet (Stahl, ohne Verzinkung): " + v + " kg/m. Steht im Werkszeugnis ein anderer Wert, trag ihn ein.",
       rohrZuLang: (m) => "Länger als der gewählte Container innen (" + m + " m). Der Rechner zeigt dann, welcher Container reicht.",
+      rohrKgGes: "Gewicht aller Rohre (optional)",
+      rohrGenauer: "Wandstärke oder Gewicht je Meter eingeben",
+      rohrSchaetzung: (ws, kgm) => "Gewicht geschätzt: " + kgm + " kg/m – übliche Wandstärke für diesen Durchmesser nach EN 10255 (mittlere Reihe) " + ws + " mm, Stahl ohne Verzinkung. Steht das echte Gewicht auf Rechnung oder Packliste, trag es oben ein.",
+      rohrGeschaetzt: "Gewicht geschätzt",
       rohrSecBundle: "Bündel",
       rohrModeBuendel: "Gebündelt",
       rohrModeLose: "Lose",
@@ -4475,7 +4479,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       rohrResult: (n, pcs, q) => [n > 0 ? plu(n, "Bündel", "Bündel") + " mit je " + plu(pcs, "Rohr", "Rohren") : "", q > 0 ? "1 Bündel mit " + plu(q, "Rohr", "Rohren") : ""].filter(Boolean).join(" + "),
       rohrResultLose: (n) => plu(n, "Rohr", "Rohre") + " einzeln",
       rohrGesamt: (kg) => "zusammen " + kg + " kg",
-      rohrFehler: { od: "Trag den Außendurchmesser ein.", len: "Trag die Länge ein.", qty: "Trag die Anzahl der Rohre ein.", buendel: "Trag ein, wie viele Rohre je Lage und wie viele Lagen ein Bündel hat.", gewicht: "Es fehlt das Gewicht: trag die Wandstärke oder das Gewicht je Meter ein." },
+      rohrFehler: { od: "Trag den Außendurchmesser ein.", len: "Trag die Länge ein.", qty: "Trag die Anzahl der Rohre ein.", buendel: "Trag ein, wie viele Rohre je Lage und wie viele Lagen ein Bündel hat.", gewicht: "Für diesen Durchmesser gibt es keinen Richtwert. Trag das Gewicht aller Rohre ein – es steht meist auf Rechnung oder Packliste.", wand: "Die Wandstärke ist größer als der halbe Durchmesser – bitte prüfen." },
       rohrFoot: "Der Rechner stellt jedes Bündel als Packstück mit seinem Außenmaß in den Container. Lose Rohre rechnet er wie Kisten nebeneinander – ineinandergelegt passen oft mehr. Bei Stahl ist meist die Zuladung erreicht, bevor der Platz ausgeht. Wie die Bündel gesichert werden, prüft er nicht.",
       rohrName: (od, len, n) => "Rohrbündel Ø " + od + " mm × " + len + " m, " + n + " Stk.",
       rohrNameLose: (od, len) => "Rohr Ø " + od + " mm × " + len + " m",
@@ -4998,6 +5002,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       rohrKgm: "Weight per metre",
       rohrKgmGerechnet: (v) => "Calculated from the wall thickness (steel, not galvanized): " + v + " kg/m. If your mill certificate says otherwise, enter that value.",
       rohrZuLang: (m) => "Longer than the selected container inside (" + m + " m). The calculator then shows which container is long enough.",
+      rohrKgGes: "Weight of all pipes (optional)",
+      rohrGenauer: "Enter wall thickness or weight per metre",
+      rohrSchaetzung: (ws, kgm) => "Weight estimated: " + kgm + " kg/m – typical wall thickness for this diameter per EN 10255 (medium series) " + ws + " mm, steel without zinc. If the real weight is on the invoice or packing list, enter it above.",
+      rohrGeschaetzt: "weight estimated",
       rohrSecBundle: "Bundle",
       rohrModeBuendel: "Bundled",
       rohrModeLose: "Loose",
@@ -5012,7 +5020,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       rohrResult: (n, pcs, q) => [n > 0 ? plu(n, "bundle", "bundles") + " of " + plu(pcs, "pipe", "pipes") : "", q > 0 ? "1 bundle of " + plu(q, "pipe", "pipes") : ""].filter(Boolean).join(" + "),
       rohrResultLose: (n) => plu(n, "loose pipe", "loose pipes"),
       rohrGesamt: (kg) => kg + " kg in total",
-      rohrFehler: { od: "Enter the outer diameter.", len: "Enter the length.", qty: "Enter the number of pipes.", buendel: "Enter how many pipes per layer and how many layers a bundle has.", gewicht: "The weight is missing: enter the wall thickness or the weight per metre." },
+      rohrFehler: { od: "Enter the outer diameter.", len: "Enter the length.", qty: "Enter the number of pipes.", buendel: "Enter how many pipes per layer and how many layers a bundle has.", gewicht: "There is no typical value for this diameter. Enter the weight of all pipes – it is usually on the invoice or packing list.", wand: "The wall thickness is more than half the diameter – please check." },
       rohrFoot: "The calculator places each bundle as a package with its outer dimensions. Loose pipes are counted like boxes side by side \u2013 nested, more of them often fit. With steel, the payload is usually reached before the space runs out. It does not check how the bundles are secured.",
       rohrName: (od, len, n) => "Pipe bundle \xD8 " + od + " mm \xD7 " + len + " m, " + n + " pcs",
       rohrNameLose: (od, len) => "Pipe \xD8 " + od + " mm \xD7 " + len + " m",
@@ -12738,10 +12746,36 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   //   kg/m = (D - s) * s * pi * 7,85 / 1000 = (D - s) * s * 0,0246615   (D, s in mm)
   // Masse werden auf 0,1 cm AUFgerundet -- ein Buendel darf im Plan nie kleiner sein als echt.
   var STAHL_KGM = 0.0246615;
-  var ROHR_DEFAULT = { od: 60.3, wt: 2.9, kgm: "", len: 6, qty: 500, mode: "buendel", reihe: 7, lagen: 7, versetzt: true };
+  var ROHR_DEFAULT = { od: 60.3, wt: "", kgm: "", kgGes: "", len: 6, qty: 500, mode: "buendel", reihe: 7, lagen: 7, versetzt: true };
+  // Kein Gewicht bekannt? Dann schaetzt der Dialog es aus der UEBLICHEN Wandstaerke -- Jareks
+  // Einwand (02.01.27): "Ich wuesste garnicht, was mit Wandstaerke oder Gewicht je Meter gemeint
+  // ist." Ueblich heisst: die MITTLERE Reihe (M) der EN 10255, der Norm der verzinkten
+  // Gewinderohre, um die es in der Anfrage ging. Nachgeschlagen, nicht gerechnet (Websuche
+  // 02.01.27, Haendler-Datenblaetter TPMC, Onninen, Integraflow, Alibre; gelesen wurden die
+  // Auszuege der Suche): DN15 21,3 x 2,6 · DN20 26,9 x 2,6 · DN25 33,7 x 3,2 · DN32 42,4 x 3,2 ·
+  // DN40 48,3 x 3,2 · DN50 60,3 x 3,6 (5,03 kg/m) · DN65 76,1 x 3,6 · DN80 88,9 x 4,0 ·
+  // DN100 114,3 x 4,5 · DN125 139,7 x 5,0 · DN150 165,1 x 5,0 mm. Dazwischen linear; ausserhalb
+  // (die Norm endet bei DN150) gibt es keinen Richtwert, dann fehlt das Gewicht.
+  var ROHR_WAND_M = [[21.3, 2.6], [26.9, 2.6], [33.7, 3.2], [42.4, 3.2], [48.3, 3.2], [60.3, 3.6], [76.1, 3.6], [88.9, 4.0], [114.3, 4.5], [139.7, 5.0], [165.1, 5.0]];
+  function rohrWandUeblich(od) {
+    const t = ROHR_WAND_M;
+    if (!(od >= t[0][0] - 0.5 && od <= t[t.length - 1][0] + 0.5)) return 0;
+    if (od <= t[0][0]) return t[0][1];
+    for (let i = 1; i < t.length; i++) {
+      if (od <= t[i][0]) { const [a, wa] = t[i - 1], [b, wb] = t[i]; return wa + (wb - wa) * (od - a) / (b - a); }
+    }
+    return t[t.length - 1][1];
+  }
   // Rohrmasse haben Nachkommastellen (60,3 x 2,9 mm), und wer deutsch schreibt, tippt ein
   // Komma. num() allein liest "60,3" als 0 -- hier zaehlen Komma und Punkt gleich.
   var rohrZahl = (v) => num(String(v == null ? "" : v).trim().replace(",", "."));
+  // Das Gewicht ALLER Rohre ist eine grosse Zahl, und die schreibt man mit Tausenderzeichen:
+  // "12.000" auf Deutsch, "12,000" auf Englisch -- beides zwoelftausend, nicht zwoelf. Nur genau
+  // dieses Muster (Gruppen zu drei Ziffern) gilt als Tausender; alles andere liest rohrZahl.
+  var rohrKg = (v) => {
+    const t = String(v == null ? "" : v).trim().replace(/\s/g, "");
+    return /^\d{1,3}([.,]\d{3})+$/.test(t) ? num(t.replace(/[.,]/g, "")) : rohrZahl(t);
+  };
   function rohrBuendel(e) {
     const od = rohrZahl(e && e.od), wt = rohrZahl(e && e.wt), kgmIn = rohrZahl(e && e.kgm), len = rohrZahl(e && e.len);
     const qty = Math.max(0, Math.floor(rohrZahl(e && e.qty)));
@@ -12749,14 +12783,22 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     const reihe = Math.max(0, Math.floor(rohrZahl(e && e.reihe))), lagen = Math.max(0, Math.floor(rohrZahl(e && e.lagen)));
     const versetzt = !lose && !!(e && e.versetzt) && reihe > 1;
     const auf = (x) => Math.ceil(x * 10 - 1e-9) / 10;
-    const fehler = !(od > 0) ? "od" : !(len > 0) ? "len" : !(qty > 0) ? "qty" : !lose && !(reihe > 0 && lagen > 0) ? "buendel" : null;
+    const kgGes = rohrKg(e && e.kgGes);
+    const fehler = !(od > 0) ? "od" : !(len > 0) ? "len" : !(qty > 0) ? "qty" : !lose && !(reihe > 0 && lagen > 0) ? "buendel"
+      : !(kgGes > 0) && !(kgmIn > 0) && wt > 0 && !(wt < od / 2) ? "wand" : null;
+    // Das Gewicht, in dieser Rangfolge: was fuer ALLE Rohre angegeben ist (steht auf Rechnung
+    // und Packliste), dann kg je Meter, dann aus der Wandstaerke, zuletzt die Schaetzung.
     const kgmRechnung = od > 0 && wt > 0 && wt < od / 2 ? (od - wt) * wt * STAHL_KGM : 0;
-    const kgm = kgmIn > 0 ? kgmIn : kgmRechnung;
+    const wandUeblich = rohrWandUeblich(od);
+    const kgmSchaetzung = wandUeblich > 0 ? (od - wandUeblich) * wandUeblich * STAHL_KGM : 0;
+    const quelle = kgGes > 0 ? "gesamt" : kgmIn > 0 ? "kgm" : kgmRechnung > 0 ? "wand" : kgmSchaetzung > 0 ? "schaetzung" : null;
+    const kgRohr = quelle === "gesamt" ? (qty > 0 ? kgGes / qty : 0)
+      : (quelle === "kgm" ? kgmIn : quelle === "wand" ? kgmRechnung : quelle === "schaetzung" ? kgmSchaetzung : 0) * len;
+    const kgm = len > 0 ? kgRohr / len : 0;
     const D = od / 10, L = len * 100;
-    const kgRohr = kgm * len;
-    const aus = { ok: false, fehler, D, L, kgm, kgmGerechnet: !(kgmIn > 0) && kgmRechnung > 0, kgRohr, proBuendel: 0, volle: 0, rest: 0, buendel: [], kg: 0, lose };
+    const aus = { ok: false, fehler, D, L, kgm, gewichtQuelle: quelle, kgmGerechnet: quelle === "wand", wandUeblich, kgRohr, proBuendel: 0, volle: 0, rest: 0, buendel: [], kg: 0, lose };
     if (fehler) return aus;
-    if (!(kgm > 0)) return { ...aus, fehler: "gewicht" };
+    if (!(kgRohr > 0)) return { ...aus, fehler: "gewicht" };
     // Rohre in Lage k (0 = unten): versetzt abwechselnd reihe und reihe - 1.
     const inLage = (k) => versetzt && k % 2 === 1 ? reihe - 1 : reihe;
     const hoehe = (k) => versetzt ? D + (k - 1) * D * Math.sqrt(3) / 2 : k * D;
@@ -12803,6 +12845,9 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     const setze = (k) => (v) => setE((x) => ({ ...x, [k]: v }));
     const erg = rohrBuendel(e);
     const lose = e.mode === "lose";
+    // Wandstaerke und Gewicht je Meter sind fuer Kenner -- sie stehen erst nach einem Klick da,
+    // es sei denn, ein alter Stand traegt schon einen Wert.
+    const [genauer, setGenauer] = useState(() => !!(init && (rohrZahl(init.wt) > 0 || rohrZahl(init.kgm) > 0)));
     const CL = num(container && container.l);
     const zuLang = erg.L > 0 && CL > 0 && erg.L > CL + 1e-6;
     const box = (label, val, set, suffix, ph) => /* @__PURE__ */ React.createElement("label", { style: { display: "block" } },
@@ -12862,10 +12907,16 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3", style: { gap: 8 } },
             box(T.rohrOd, e.od, setze("od"), "mm"),
             box(T.rohrLen, e.len, setze("len"), "m"),
-            box(T.rohrQty, e.qty, setze("qty")),
+            box(T.rohrQty, e.qty, setze("qty"))),
+          /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3", style: { gap: 8, marginTop: 8 } },
+            /* @__PURE__ */ React.createElement("div", { className: "col-span-2" }, box(T.rohrKgGes, e.kgGes, setze("kgGes"), "kg", erg.ok && erg.gewichtQuelle !== "gesamt" ? kgRund(erg.kg) : ""))),
+          erg.gewichtQuelle === "schaetzung" && !erg.fehler ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.45 } }, T.rohrSchaetzung(nf(erg.wandUeblich, 1), nf(erg.kgm, 2))) : null,
+          erg.kgmGerechnet && !erg.fehler ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.45 } }, T.rohrKgmGerechnet(nf(erg.kgm, 2))) : null,
+          /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } },
+            /* @__PURE__ */ React.createElement(Btn, { variant: "quiet", size: "s", onClick: () => setGenauer((g) => !g), "aria-expanded": genauer }, (genauer ? "\u25BE " : "\u25B8 ") + T.rohrGenauer)),
+          genauer ? /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3", style: { gap: 8, marginTop: 8 } },
             box(T.rohrWt, e.wt, setze("wt"), "mm"),
-            box(T.rohrKgm, e.kgm, setze("kgm"), "kg/m", erg.kgmGerechnet ? nf(erg.kgm, 2) : "")),
-          erg.kgmGerechnet ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.45 } }, T.rohrKgmGerechnet(nf(erg.kgm, 2))) : null,
+            box(T.rohrKgm, e.kgm, setze("kgm"), "kg/m", erg.gewichtQuelle === "wand" || erg.gewichtQuelle === "schaetzung" ? nf(erg.kgm, 2) : "")) : null,
           zuLang ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.warn, marginTop: 8, lineHeight: 1.45 } }, T.rohrZuLang(nf(CL / 100, 2))) : null,
           /* @__PURE__ */ React.createElement("div", { style: { marginTop: 24 } }, /* @__PURE__ */ React.createElement(SectionTitle, null, T.rohrSecBundle)),
           /* @__PURE__ */ React.createElement(Seg, { size: "s", items: [["buendel", T.rohrModeBuendel], ["lose", T.rohrModeLose]], value: lose ? "lose" : "buendel", onPick: setze("mode") }),
@@ -12881,7 +12932,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
               lose ? null : stat(T.rohrStatKg, kgRund(erg.buendel[0].weight), "kg"))) : null,
           erg.ok ? /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, padding: "12px 16px", borderRadius: R.l, background: hexA(C.accent, 0.1), border: `1px solid ${hexA(C.accent, 0.35)}` } },
             /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.body, fontWeight: FW.bold, color: C.accText, lineHeight: 1.4 } }, lose ? T.rohrResultLose(erg.volle) : T.rohrResult(erg.volle, erg.proBuendel, erg.rest)),
-            /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.dim, marginTop: 4, lineHeight: 1.45 } }, T.rohrGesamt(kgRund(erg.kg))))
+            /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.dim, marginTop: 4, lineHeight: 1.45 } }, T.rohrGesamt(kgRund(erg.kg)) + (erg.gewichtQuelle === "schaetzung" ? " \xB7 " + T.rohrGeschaetzt : "")))
             : /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, borderRadius: R.l, background: C.field, border: `1px solid ${hexA(C.warn, 0.4)}`, padding: 16, color: C.warnSoft, fontSize: FS.small, lineHeight: 1.45 } }, T.rohrFehler[erg.fehler] || T.rohrFehler.od),
           /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 16, lineHeight: 1.45 } }, T.rohrFoot)),
         /* @__PURE__ */ React.createElement("div", { style: { padding: "16px 24px", borderTop: `1px solid ${C.hairline}`, background: C.chrome, display: "flex", justifyContent: "flex-end", gap: 8, position: "sticky", bottom: 0 } },
