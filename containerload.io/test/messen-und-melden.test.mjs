@@ -37,7 +37,7 @@ const schnitt = (von, bis) => {
 // dabei die Frage stellen, ob der Name wirklich nichts ueber die Ladung verraet.
 const EREIGNISSE = [
   "plan-per-link-geoeffnet", "beispiel-geoeffnet", "ladung-eingegeben", "excel-import",
-  "palettierer", "plan-gerechnet", "mehrere-container", "passt-nicht", "empfehlung",
+  "palettierer", "rohre", "plan-gerechnet", "mehrere-container", "passt-nicht", "empfehlung",
   "manueller-modus", "geteilt", "csv-export", "ladevorschlag", "bild-export", "feedback-geoeffnet",
   "sicherung-geprueft", "nummern-3d", "rampen-modus", "tuer-warum", "oog-ansehen", "achslast-ansehen",
   "strassenlimit", "teilen-anstoss", "ki-import", "ki-import-foto", "ki-brief", "ki-chat",

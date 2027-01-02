@@ -4448,7 +4448,39 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       palItemRest: (n) => "Restpalette · " + plu(n, "Karton", "Kartons"),
       palAdded: (n) => plu(n, "Position", "Positionen") + " in die Ladung übernommen",
       palUpdated: (n) => "Palette neu gerechnet – " + plu(n, "Position", "Positionen") + " ersetzt",
-      palEditBtn: "Palette bearbeiten", palEditTitle: "Kartons und Grenzen dieser Palette noch einmal öffnen"
+      palEditBtn: "Palette bearbeiten", palEditTitle: "Kartons und Grenzen dieser Palette noch einmal öffnen",
+      rohrBtn: "Rohre zu Bündeln rechnen",
+      rohrAddBtn: "+ Rohre",
+      rohrTitle: "Rohre bündeln",
+      rohrDesc: "Rohre werden als Bündel verladen. Gib Rohr und Bündel an – heraus kommen die Bündel als Packstücke für den Rechner.",
+      rohrSecPipe: "Rohr",
+      rohrOd: "Außendurchmesser",
+      rohrLen: "Länge",
+      rohrQty: "Anzahl Rohre",
+      rohrWt: "Wandstärke",
+      rohrKgm: "Gewicht je Meter",
+      rohrKgmGerechnet: (v) => "Aus der Wandstärke gerechnet (Stahl, ohne Verzinkung): " + v + " kg/m. Steht im Werkszeugnis ein anderer Wert, trag ihn ein.",
+      rohrZuLang: (m) => "Länger als der gewählte Container innen (" + m + " m). Der Rechner zeigt dann, welcher Container reicht.",
+      rohrSecBundle: "Bündel",
+      rohrModeBuendel: "Gebündelt",
+      rohrModeLose: "Lose",
+      rohrReihe: "Rohre je Lage",
+      rohrLagen: "Lagen",
+      rohrVersetzt: "Versetzt – jede zweite Lage liegt in den Lücken",
+      rohrSchnitt: "Schnitt durch ein Bündel",
+      rohrStatMass: "Bündel B × H",
+      rohrStatN: "Rohre je Bündel",
+      rohrStatKg: "Bündelgewicht",
+      rohrStatKgRohr: "Gewicht je Rohr",
+      rohrResult: (n, pcs, q) => [n > 0 ? plu(n, "Bündel", "Bündel") + " mit je " + plu(pcs, "Rohr", "Rohren") : "", q > 0 ? "1 Bündel mit " + plu(q, "Rohr", "Rohren") : ""].filter(Boolean).join(" + "),
+      rohrResultLose: (n) => plu(n, "Rohr", "Rohre") + " einzeln",
+      rohrGesamt: (kg) => "zusammen " + kg + " kg",
+      rohrFehler: { od: "Trag den Außendurchmesser ein.", len: "Trag die Länge ein.", qty: "Trag die Anzahl der Rohre ein.", buendel: "Trag ein, wie viele Rohre je Lage und wie viele Lagen ein Bündel hat.", gewicht: "Es fehlt das Gewicht: trag die Wandstärke oder das Gewicht je Meter ein." },
+      rohrFoot: "Der Rechner stellt jedes Bündel als Packstück mit seinem Außenmaß in den Container. Lose Rohre rechnet er wie Kisten nebeneinander – ineinandergelegt passen oft mehr. Bei Stahl ist meist die Zuladung erreicht, bevor der Platz ausgeht. Wie die Bündel gesichert werden, prüft er nicht.",
+      rohrName: (od, len, n) => "Rohrbündel Ø " + od + " mm × " + len + " m, " + n + " Stk.",
+      rohrNameLose: (od, len) => "Rohr Ø " + od + " mm × " + len + " m",
+      rohrUpdated: (n) => "Rohre neu gerechnet – " + plu(n, "Position", "Positionen") + " ersetzt",
+      rohrEditBtn: "Rohre bearbeiten", rohrEditTitle: "Rohr und Bündel dieser Positionen noch einmal öffnen"
     },
     en: {
       sub: "3D load calculator",
@@ -4953,7 +4985,39 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       palItemRest: (n) => "Part pallet · " + plu(n, "carton", "cartons"),
       palAdded: (n) => plu(n, "position", "positions") + " added to the load",
       palUpdated: (n) => "Pallet recalculated \u2013 " + plu(n, "position", "positions") + " replaced",
-      palEditBtn: "Edit pallet", palEditTitle: "Reopen the cartons and limits of this pallet"
+      palEditBtn: "Edit pallet", palEditTitle: "Reopen the cartons and limits of this pallet",
+      rohrBtn: "Turn pipes into bundles",
+      rohrAddBtn: "+ Pipes",
+      rohrTitle: "Bundle pipes",
+      rohrDesc: "Pipes are shipped in bundles. Enter the pipe and the bundle \u2013 you get the bundles as packages for the calculator.",
+      rohrSecPipe: "Pipe",
+      rohrOd: "Outer diameter",
+      rohrLen: "Length",
+      rohrQty: "Number of pipes",
+      rohrWt: "Wall thickness",
+      rohrKgm: "Weight per metre",
+      rohrKgmGerechnet: (v) => "Calculated from the wall thickness (steel, not galvanized): " + v + " kg/m. If your mill certificate says otherwise, enter that value.",
+      rohrZuLang: (m) => "Longer than the selected container inside (" + m + " m). The calculator then shows which container is long enough.",
+      rohrSecBundle: "Bundle",
+      rohrModeBuendel: "Bundled",
+      rohrModeLose: "Loose",
+      rohrReihe: "Pipes per layer",
+      rohrLagen: "Layers",
+      rohrVersetzt: "Nested \u2013 every second layer sits in the gaps",
+      rohrSchnitt: "Cross-section of a bundle",
+      rohrStatMass: "Bundle W \xD7 H",
+      rohrStatN: "Pipes per bundle",
+      rohrStatKg: "Bundle weight",
+      rohrStatKgRohr: "Weight per pipe",
+      rohrResult: (n, pcs, q) => [n > 0 ? plu(n, "bundle", "bundles") + " of " + plu(pcs, "pipe", "pipes") : "", q > 0 ? "1 bundle of " + plu(q, "pipe", "pipes") : ""].filter(Boolean).join(" + "),
+      rohrResultLose: (n) => plu(n, "loose pipe", "loose pipes"),
+      rohrGesamt: (kg) => kg + " kg in total",
+      rohrFehler: { od: "Enter the outer diameter.", len: "Enter the length.", qty: "Enter the number of pipes.", buendel: "Enter how many pipes per layer and how many layers a bundle has.", gewicht: "The weight is missing: enter the wall thickness or the weight per metre." },
+      rohrFoot: "The calculator places each bundle as a package with its outer dimensions. Loose pipes are counted like boxes side by side \u2013 nested, more of them often fit. With steel, the payload is usually reached before the space runs out. It does not check how the bundles are secured.",
+      rohrName: (od, len, n) => "Pipe bundle \xD8 " + od + " mm \xD7 " + len + " m, " + n + " pcs",
+      rohrNameLose: (od, len) => "Pipe \xD8 " + od + " mm \xD7 " + len + " m",
+      rohrUpdated: (n) => "Pipes recalculated \u2013 " + plu(n, "position", "positions") + " replaced",
+      rohrEditBtn: "Edit pipes", rohrEditTitle: "Reopen the pipe and bundle of these positions"
     }
   };
   // Eine weitere Sprache liegt UEBER dem englischen Woerterbuch: fehlt ihr ein Schluessel (neuer
@@ -9605,6 +9669,9 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
     const [palOpen, setPalOpen] = useState(false);
     // grp der Palettengruppe, die gerade nachgebessert wird; null = neue Palette
     const [palEdit, setPalEdit] = useState(null);
+    // Rohre buendeln (RohrDialog): offen, und welche Gruppe gerade nachgebessert wird.
+    const [rohrOpen, setRohrOpen] = useState(false);
+    const [rohrEdit, setRohrEdit] = useState(null);
     const [recData, setRecData] = useState(null);
     // Positionsnummern auf den Kisten ("01"-Knopf im Bild): dieselbe Nummer wie
     // die POS-Spalte der Ladeliste und die Beschriftung im PDF-Stauplan.
@@ -9944,6 +10011,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       const onKey = (e) => {
         if (e.key !== "Escape") return;
         if (palOpen) { setPalOpen(false); setPalEdit(null); }
+        else if (rohrOpen) { setRohrOpen(false); setRohrEdit(null); }
         else if (recOpen) setRecOpen(false);
         else if (exportOpen) setExportOpen(false);
         else if (shareOpen) setShareOpen(false);
@@ -9956,7 +10024,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
-    }, [palOpen, recOpen, exportOpen, shareOpen, importOpen, plansOpen, menuOpen, sprachOpen]);
+    }, [palOpen, rohrOpen, recOpen, exportOpen, shareOpen, importOpen, plansOpen, menuOpen, sprachOpen]);
     // Entwurf merken. Der erste Durchlauf wird uebersprungen: beim Oeffnen steht hier
     // noch der Anfangszustand, und wer einen geteilten Link aufmacht, soll damit nicht
     // seinen eigenen Arbeitsstand ueberschreiben, bevor er ueberhaupt etwas getan hat.
@@ -10153,6 +10221,30 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       setPalEdit(null);
       setOpenCargo(null);
       setToast(palEdit ? T.palUpdated(withId.length) : T.palAdded(withId.length));
+    };
+    // Uebergabe aus "Rohre buendeln": dieselbe Mechanik wie bei den Paletten -- eine Gruppe
+    // (grp), ein Eingabestand (rohrSrc) zum Nachbessern, beim Nachbessern an Ort und Stelle
+    // ersetzt und mit den alten Kennfarben.
+    const applyRohre = (items, quelle) => {
+      zaehl("ladung-eingegeben");
+      zaehl("rohre");
+      if (!items.length) return;
+      merk(cargo);
+      const grp = rohrEdit || uid();
+      const withId = items.map((it) => ({ ...it, id: uid(), grp, rohrSrc: quelle }));
+      setCargo((cs) => {
+        const stelle = rohrEdit ? cs.findIndex((c) => c.grp === rohrEdit) : -1;
+        const alteFarbe = rohrEdit ? (cs.find((c) => c.grp === rohrEdit) || {}).color : null;
+        const farbe = alteFarbe || TYPE_COLORS_AUTO[cs.length % TYPE_COLORS_AUTO.length];
+        const neu3 = withId.map(({ colorKey, ...it }) => ({ ...it, color: farbe }));
+        if (stelle < 0) return [...cs, ...neu3];
+        const ohne = cs.filter((c) => c.grp !== rohrEdit);
+        return [...ohne.slice(0, stelle), ...neu3, ...ohne.slice(stelle)];
+      });
+      setRohrOpen(false);
+      setRohrEdit(null);
+      setOpenCargo(null);
+      setToast(rohrEdit ? T.rohrUpdated(withId.length) : T.palAdded(withId.length));
     };
     // ── Rueckgaengig ──────────────────────────────────────────────────────────
     // Nur STRUKTURELLE Aenderungen kommen auf den Stapel: loeschen, leeren, eine Liste
@@ -11872,7 +11964,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
           /* @__PURE__ */ React.createElement("svg", { width: ICO.s, height: ICO.s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
             /* @__PURE__ */ React.createElement("path", { d: "M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5" })),
           T.cargoReset) : null,
-        /* @__PURE__ */ React.createElement("div", { title: T.unitTitel }, /* @__PURE__ */ React.createElement(Seg, { size: "s", items: EINHEITEN.map((u) => [u, u]), value: unit, onPick: setUnitTo }))), /* @__PURE__ */ React.createElement("div", { className: "flex items-stretch gap-2 mb-3" }, /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", onClick: () => { setImportText(""); setImportRows(null); setKiFehler(""); setKiQuelle(false); setImportOpen(true); }, style: { flex: 1 } }, T.impBtn), /* @__PURE__ */ React.createElement(Btn, { variant: "accent", size: "s", onClick: addCargo, style: { flex: 1 } }, T.addItem), /* @__PURE__ */ React.createElement(Btn, { variant: "accent", size: "s", onClick: () => { setPalEdit(null); setPalOpen(true); }, title: T.palBtn, style: { flex: 1 } }, T.palAddBtn)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" },
+        /* @__PURE__ */ React.createElement("div", { title: T.unitTitel }, /* @__PURE__ */ React.createElement(Seg, { size: "s", items: EINHEITEN.map((u) => [u, u]), value: unit, onPick: setUnitTo }))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-3" }, /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", onClick: () => { setImportText(""); setImportRows(null); setKiFehler(""); setKiQuelle(false); setImportOpen(true); } }, T.impBtn), /* @__PURE__ */ React.createElement(Btn, { variant: "accent", size: "s", onClick: addCargo }, T.addItem), /* @__PURE__ */ React.createElement(Btn, { variant: "accent", size: "s", onClick: () => { setPalEdit(null); setPalOpen(true); }, title: T.palBtn }, T.palAddBtn), /* @__PURE__ */ React.createElement(Btn, { variant: "accent", size: "s", onClick: () => { setRohrEdit(null); setRohrOpen(true); }, title: T.rohrBtn }, T.rohrAddBtn)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" },
         // Der Rechner startet leer. Ohne diesen Kasten stuende hier eine weisse Flaeche,
         // und niemand wuesste, dass die drei Knoepfe darueber der Anfang sind.
         cargo.length === 0 ? /* @__PURE__ */ React.createElement(Card, { pad: SP.xl, style: { textAlign: "center" } },
@@ -11912,7 +12004,10 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
       // nicht, ob darunter vier oder vierzig Kartons liegen. Wer nachbessern will, braucht
       // den Dialog von damals zurueck - mit dem, was er eingegeben hat.
       open && c.palSrc && /* @__PURE__ */ React.createElement("div", { style: { marginTop: SP.m } },
-        /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", wide: true, title: T.palEditTitle, onClick: () => { setPalEdit(c.grp); setPalOpen(true); } }, T.palEditBtn)));
+        /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", wide: true, title: T.palEditTitle, onClick: () => { setPalEdit(c.grp); setPalOpen(true); } }, T.palEditBtn)),
+      // Dasselbe fuer Rohrbuendel: aus 600 x 42,3 x 36,8 cm laesst sich das Rohr nicht zurueckrechnen.
+      open && c.rohrSrc && /* @__PURE__ */ React.createElement("div", { style: { marginTop: SP.m } },
+        /* @__PURE__ */ React.createElement(Btn, { variant: "ghost", size: "s", wide: true, title: T.rohrEditTitle, onClick: () => { setRohrEdit(c.grp); setRohrOpen(true); } }, T.rohrEditBtn)));
     })));
     // ── Rampen-Modus: Vollbild-Abhakliste ueber allem ──────────────────────
     // Grosse Zeilen, ein Tipper hakt ab. Der erste offene Schritt traegt den
@@ -12414,7 +12509,7 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
                 /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.small, lineHeight: 1.45, color: C.soft } }, comboBody),
                 recData.combo.type === "equip" ? /* @__PURE__ */ React.createElement("button", { onClick: () => { applyPreset(recData.combo.name); setRecOpen(false); }, className: "mt-3 px-3 py-2 rounded-lg transition hover:brightness-110", style: { background: C.accent, color: C.onAcc, fontSize: FS.small, fontWeight: FW.bold } }, T.recApply) : null) : null,
               /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, fontFamily: SANS, fontSize: FS.label, color: C.faint, letterSpacing: "0.04em" } }, T.recFoot)))));
-    })(), palOpen && /* @__PURE__ */ React.createElement(PalletDialog, { key: palEdit || "neu", container, preset, T, vorwahl: palVorwahl(LANG, unit), init: palEdit ? (cargo.find((c) => c.grp === palEdit) || {}).palSrc : null, onClose: () => { setPalOpen(false); setPalEdit(null); }, onApply: applyPallets }), plansOpen && /* @__PURE__ */ React.createElement(PlansDialog, { plans, setPlans, preset, container, cargo, forceCentered, domain, applyPlan, planName, planId, onClose: () => setPlansOpen(false), setToast, T }), fbAsk && !toast && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-5 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 49 } },
+    })(), palOpen && /* @__PURE__ */ React.createElement(PalletDialog, { key: palEdit || "neu", container, preset, T, vorwahl: palVorwahl(LANG, unit), init: palEdit ? (cargo.find((c) => c.grp === palEdit) || {}).palSrc : null, onClose: () => { setPalOpen(false); setPalEdit(null); }, onApply: applyPallets }), rohrOpen && /* @__PURE__ */ React.createElement(RohrDialog, { key: rohrEdit || "neu", container, T, init: rohrEdit ? (cargo.find((c) => c.grp === rohrEdit) || {}).rohrSrc : null, onClose: () => { setRohrOpen(false); setRohrEdit(null); }, onApply: applyRohre }), plansOpen && /* @__PURE__ */ React.createElement(PlansDialog, { plans, setPlans, preset, container, cargo, forceCentered, domain, applyPlan, planName, planId, onClose: () => setPlansOpen(false), setToast, T }), fbAsk && !toast && /* @__PURE__ */ React.createElement("div", { className: "fixed bottom-5 left-1/2 clrise", style: { transform: "translateX(-50%)", zIndex: 49 } },
         // Die Frage sitzt dort, wo sonst der Hinweis steht: unten in der Mitte, ueber der
         // Fusszeile. Sie nimmt keinen Platz weg, sie kommt einmal, und sie geht mit einem
         // Klick wieder. Wenn gerade ein Hinweis steht, wartet sie -- zwei Kaesten
@@ -12627,6 +12722,62 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   // Menge 4 statt einer runden Grosszahl: 60x40 ergibt auf der Europalette vier Kartons je
   // Lage. Die Vorschau zeigt damit beim Oeffnen genau EINE volle Lage — eine Palette, die
   // man noch nachzaehlen kann, statt eines fertigen Stapels, in dem man nichts mehr erkennt.
+  // ── Rohre buendeln (02.01.27) ────────────────────────────────────────────────────────
+  // Anlass: eine echte Anfrage ueber das Feedback-Formular -- "I have galvanized pipes. How to
+  // add them and calculate how many containers they require?" Der Rechner kennt Kisten, und
+  // wer runde Ware hat, wusste nicht, was er eintragen soll. Verladen werden Rohre als BUENDEL,
+  // also rechnet dieser Schritt aus Rohr und Buendelform die Buendel aus -- und danach rechnet
+  // der bestehende Rechner weiter, genau wie nach "Karton auf Palette".
+  //
+  // Ein Buendel sind `reihe` Rohre nebeneinander in `lagen` Lagen. VERSETZT liegt jede zweite
+  // Lage in den Luecken der unteren (eine Reihe weniger, eine halbe Rohrbreite eingerueckt):
+  // das Buendel wird niedriger, je Lage D * sqrt(3) / 2 statt D, und so werden Rohrbuendel
+  // gewoehnlich gebaut. GERADE liegen die Rohre uebereinander wie Kisten.
+  // Das Gewicht je Meter steht im Werkszeugnis; fehlt es, rechnet der Dialog es aus
+  // Aussendurchmesser und Wandstaerke fuer STAHL (Dichte 7,85 kg/dm^3, ohne Verzinkung):
+  //   kg/m = (D - s) * s * pi * 7,85 / 1000 = (D - s) * s * 0,0246615   (D, s in mm)
+  // Masse werden auf 0,1 cm AUFgerundet -- ein Buendel darf im Plan nie kleiner sein als echt.
+  var STAHL_KGM = 0.0246615;
+  var ROHR_DEFAULT = { od: 60.3, wt: 2.9, kgm: "", len: 6, qty: 500, mode: "buendel", reihe: 7, lagen: 7, versetzt: true };
+  // Rohrmasse haben Nachkommastellen (60,3 x 2,9 mm), und wer deutsch schreibt, tippt ein
+  // Komma. num() allein liest "60,3" als 0 -- hier zaehlen Komma und Punkt gleich.
+  var rohrZahl = (v) => num(String(v == null ? "" : v).trim().replace(",", "."));
+  function rohrBuendel(e) {
+    const od = rohrZahl(e && e.od), wt = rohrZahl(e && e.wt), kgmIn = rohrZahl(e && e.kgm), len = rohrZahl(e && e.len);
+    const qty = Math.max(0, Math.floor(rohrZahl(e && e.qty)));
+    const lose = e && e.mode === "lose";
+    const reihe = Math.max(0, Math.floor(rohrZahl(e && e.reihe))), lagen = Math.max(0, Math.floor(rohrZahl(e && e.lagen)));
+    const versetzt = !lose && !!(e && e.versetzt) && reihe > 1;
+    const auf = (x) => Math.ceil(x * 10 - 1e-9) / 10;
+    const fehler = !(od > 0) ? "od" : !(len > 0) ? "len" : !(qty > 0) ? "qty" : !lose && !(reihe > 0 && lagen > 0) ? "buendel" : null;
+    const kgmRechnung = od > 0 && wt > 0 && wt < od / 2 ? (od - wt) * wt * STAHL_KGM : 0;
+    const kgm = kgmIn > 0 ? kgmIn : kgmRechnung;
+    const D = od / 10, L = len * 100;
+    const kgRohr = kgm * len;
+    const aus = { ok: false, fehler, D, L, kgm, kgmGerechnet: !(kgmIn > 0) && kgmRechnung > 0, kgRohr, proBuendel: 0, volle: 0, rest: 0, buendel: [], kg: 0, lose };
+    if (fehler) return aus;
+    if (!(kgm > 0)) return { ...aus, fehler: "gewicht" };
+    // Rohre in Lage k (0 = unten): versetzt abwechselnd reihe und reihe - 1.
+    const inLage = (k) => versetzt && k % 2 === 1 ? reihe - 1 : reihe;
+    const hoehe = (k) => versetzt ? D + (k - 1) * D * Math.sqrt(3) / 2 : k * D;
+    if (lose) {
+      const b = { n: 1, qty, l: L, w: auf(D), h: auf(D), weight: Math.round(kgRohr * 100) / 100, lagen: 1 };
+      return { ...aus, ok: true, proBuendel: 1, volle: qty, rest: 0, buendel: [b], kg: kgRohr * qty };
+    }
+    let proBuendel = 0;
+    for (let k = 0; k < lagen; k++) proBuendel += inLage(k);
+    const volle = Math.floor(qty / proBuendel), rest = qty - volle * proBuendel;
+    const buendel = [];
+    if (volle > 0) buendel.push({ n: proBuendel, qty: volle, l: L, w: auf(reihe * D), h: auf(hoehe(lagen)), weight: Math.round(proBuendel * kgRohr * 10) / 10, lagen });
+    if (rest > 0) {
+      // Das Restbuendel wird von unten gefuellt: so viele Lagen, wie die Reste brauchen.
+      let k = 0, drin = 0;
+      while (drin < rest) { drin += inLage(k); k++; }
+      const breit = rest >= reihe ? reihe * D : rest * D;
+      buendel.push({ n: rest, qty: 1, l: L, w: auf(breit), h: auf(hoehe(k)), weight: Math.round(rest * kgRohr * 10) / 10, lagen: k });
+    }
+    return { ...aus, ok: true, proBuendel, volle, rest, buendel, kg: kgRohr * qty };
+  }
   var CARTON_DEFAULT = { l: 60, w: 40, h: 40, weight: 12, qty: 4, rotatable: true };
   // Karton-auf-Palette: bewusst ein DIALOG und keine dritte Domain. Der Schritt ist eine
   // Vorstufe — er endet damit, dass fertige Paletten in der Ladungsliste stehen; danach
@@ -12636,6 +12787,107 @@ var __QRLIB=(()=>{var or=(L,T)=>()=>{try{return T||L((T={exports:{}}).exports,T)
   // init: der Eingabestand einer schon uebernommenen Palette. Ohne ihn faengt der Dialog
   // leer an (neue Palette), mit ihm steht wieder da, was man damals eingegeben hat — sonst
   // muss man die ganze Rechnung neu tippen, nur weil ein Karton 2 cm hoeher ist.
+  // Rohre buendeln: derselbe Aufbau wie "Karton auf Palette" -- ein Dialog, der mit fertigen
+  // Positionen in der Ladungsliste endet. Volle Buendel und Restbuendel sind ZWEI Positionen
+  // (dieselbe Kennfarbe), aus demselben Grund wie bei den Paletten: ein Restbuendel ist
+  // niedriger und leichter, und daran kann haengen, ob der letzte Container zugeht. Der
+  // Eingabestand faehrt als rohrSrc mit, damit "Rohre bearbeiten" ihn wieder oeffnet.
+  function RohrDialog({ container, onApply, onClose, T, init }) {
+    // Die Voreinstellung steht im Zahlenformat der Oberflaeche ("60,3" auf Deutsch); ein
+    // alter Stand (init) kommt so zurueck, wie er getippt wurde.
+    const [e, setE] = useState(() => {
+      const vor = {};
+      for (const [k, v] of Object.entries(ROHR_DEFAULT)) vor[k] = typeof v === "number" ? dimDE(v) : v;
+      return { ...vor, ...(init || {}) };
+    });
+    const setze = (k) => (v) => setE((x) => ({ ...x, [k]: v }));
+    const erg = rohrBuendel(e);
+    const lose = e.mode === "lose";
+    const CL = num(container && container.l);
+    const zuLang = erg.L > 0 && CL > 0 && erg.L > CL + 1e-6;
+    const box = (label, val, set, suffix, ph) => /* @__PURE__ */ React.createElement("label", { style: { display: "block" } },
+      /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginBottom: 4 } }, label),
+      /* @__PURE__ */ React.createElement("div", { style: { position: "relative" } },
+        /* @__PURE__ */ React.createElement("input", { value: val, placeholder: ph || "", onChange: (ev) => set(ev.target.value), inputMode: "decimal", className: "w-full rounded-lg", style: { background: C.field, border: `1px solid ${C.fieldBorder}`, color: C.text, fontFamily: MONO, fontSize: FS.small, padding: "8px 8px", outline: "none" } }),
+        suffix ? /* @__PURE__ */ React.createElement("span", { style: { position: "absolute", right: 8, top: 7, fontFamily: SANS, fontSize: FS.label, color: C.faint, pointerEvents: "none" } }, suffix) : null));
+    const toggle = (on, set, label) => /* @__PURE__ */ React.createElement("button", { onClick: () => set(!on), className: "flex items-center gap-2 rounded-lg transition hover:brightness-110", style: { padding: "8px 12px", background: on ? hexA(C.accent, 0.12) : C.field, border: `1px solid ${on ? hexA(C.accent, 0.45) : C.fieldBorder}`, cursor: "pointer", textAlign: "left" } },
+      /* @__PURE__ */ React.createElement("span", { style: { width: 11, height: 11, borderRadius: R.s, border: `1px solid ${on ? C.accent : C.faint}`, background: on ? C.accent : "transparent", display: "inline-block", flexShrink: 0 } }),
+      /* @__PURE__ */ React.createElement("span", { style: { fontFamily: SANS, fontSize: FS.small, fontWeight: FW.semi, color: on ? C.text : C.dim } }, label));
+    const stat = (label, value, sub) => /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 30%", minWidth: 96 } },
+      /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginBottom: 4 } }, label),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 4 } },
+        /* @__PURE__ */ React.createElement("span", { style: { fontFamily: MONO, fontSize: FS.h3, fontWeight: FW.bold, color: C.text } }, value),
+        sub ? /* @__PURE__ */ React.createElement("span", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint } }, sub) : null));
+    // Schnitt durch das erste Buendel: ein Kreis je Rohr, in Rohrdurchmessern gezeichnet.
+    // Ab 400 Rohren je Buendel wird nichts mehr gezeichnet -- dann erkennt man ohnehin nichts.
+    const schnitt = (() => {
+      const b = erg.ok && !lose ? erg.buendel[0] : null;
+      if (!b || b.n > 400) return null;
+      const reihe = Math.floor(rohrZahl(e.reihe)), vers = !!e.versetzt && reihe > 1;
+      const dy = vers ? Math.sqrt(3) / 2 : 1;
+      const H = 1 + (b.lagen - 1) * dy;
+      const kreise = [];
+      let noch = b.n;
+      for (let k = 0; k < b.lagen && noch > 0; k++) {
+        const inL = Math.min(noch, vers && k % 2 === 1 ? reihe - 1 : reihe);
+        const off = vers && k % 2 === 1 ? 0.5 : 0;
+        for (let i = 0; i < inL; i++) kreise.push(/* @__PURE__ */ React.createElement("circle", { key: k + "-" + i, cx: off + 0.5 + i, cy: H - 0.5 - k * dy, r: 0.46, fill: hexA(C.accent, 0.22), stroke: C.accent, strokeWidth: ICO.sw, vectorEffect: "non-scaling-stroke" }));
+        noch -= inL;
+      }
+      return /* @__PURE__ */ React.createElement("svg", { viewBox: `0 0 ${reihe} ${H}`, role: "img", "aria-label": T.rohrSchnitt, style: { display: "block", width: "100%", maxWidth: 240, maxHeight: 160, margin: "0 auto" } }, kreise);
+    })();
+    const apply = () => {
+      if (!erg.ok) return;
+      const od = dimDE(rohrZahl(e.od)), len = dimDE(rohrZahl(e.len));
+      const items = erg.buendel.map((b) => ({
+        name: lose ? T.rohrNameLose(od, len) : T.rohrName(od, len, b.n),
+        l: b.l, w: b.w, h: b.h, weight: b.weight, qty: b.qty, stackable: true, rotatable: true,
+        colorKey: "rohr"
+      }));
+      if (items.length) onApply(items, { ...e });
+    };
+    const kgRund = (v) => fmtDE(Math.round(num(v)));
+    return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 flex items-center justify-center p-4", style: { zIndex: 60, background: C.scrim }, onClick: onClose },
+      /* @__PURE__ */ React.createElement("div", { onClick: (ev) => ev.stopPropagation(), role: "dialog", "aria-modal": "true", className: "w-full clrise", style: { maxWidth: 560, maxHeight: "92vh", overflowY: "auto", background: C.surface, borderRadius: R.l, border: `1px solid ${C.fieldBorder}`, boxShadow: C.schattenTief } },
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-6 py-4", style: { borderBottom: `1px solid ${C.hairline}`, position: "sticky", top: 0, background: C.surface, zIndex: 1 } },
+          /* @__PURE__ */ React.createElement("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: C.accent, strokeWidth: ICO.sw, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+            /* @__PURE__ */ React.createElement("circle", { cx: "8", cy: "15", r: "4" }),
+            /* @__PURE__ */ React.createElement("circle", { cx: "16", cy: "15", r: "4" }),
+            /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "8", r: "4" })),
+          /* @__PURE__ */ React.createElement("span", { style: { fontWeight: FW.bold, fontSize: FS.lead } }, T.rohrTitle),
+          /* @__PURE__ */ React.createElement("button", { onClick: onClose, "aria-label": T.close, className: "ml-auto w-7 h-7 rounded-lg flex items-center justify-center transition hover:brightness-125", style: { background: C.surface, border: `1px solid ${C.lineHi}`, color: C.dim, fontSize: FS.h3, lineHeight: 1 } }, "\xD7")),
+        /* @__PURE__ */ React.createElement("div", { className: "p-6" },
+          /* @__PURE__ */ React.createElement("div", { style: { color: C.dim, fontSize: FS.body, lineHeight: 1.5, marginBottom: 16 } }, T.rohrDesc),
+          /* @__PURE__ */ React.createElement(SectionTitle, null, T.rohrSecPipe),
+          /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3", style: { gap: 8 } },
+            box(T.rohrOd, e.od, setze("od"), "mm"),
+            box(T.rohrLen, e.len, setze("len"), "m"),
+            box(T.rohrQty, e.qty, setze("qty")),
+            box(T.rohrWt, e.wt, setze("wt"), "mm"),
+            box(T.rohrKgm, e.kgm, setze("kgm"), "kg/m", erg.kgmGerechnet ? nf(erg.kgm, 2) : "")),
+          erg.kgmGerechnet ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.faint, marginTop: 8, lineHeight: 1.45 } }, T.rohrKgmGerechnet(nf(erg.kgm, 2))) : null,
+          zuLang ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.warn, marginTop: 8, lineHeight: 1.45 } }, T.rohrZuLang(nf(CL / 100, 2))) : null,
+          /* @__PURE__ */ React.createElement("div", { style: { marginTop: 24 } }, /* @__PURE__ */ React.createElement(SectionTitle, null, T.rohrSecBundle)),
+          /* @__PURE__ */ React.createElement(Seg, { size: "s", items: [["buendel", T.rohrModeBuendel], ["lose", T.rohrModeLose]], value: lose ? "lose" : "buendel", onPick: setze("mode") }),
+          !lose ? /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2", style: { gap: 8, marginTop: 12 } },
+            box(T.rohrReihe, e.reihe, setze("reihe")),
+            box(T.rohrLagen, e.lagen, setze("lagen"))) : null,
+          !lose ? /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, toggle(!!e.versetzt, setze("versetzt"), T.rohrVersetzt)) : null,
+          erg.ok ? /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, padding: 16, borderRadius: R.l, background: C.field } },
+            schnitt ? /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 12 } }, schnitt) : null,
+            /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12 } },
+              lose ? stat(T.rohrStatKgRohr, nf(erg.kgRohr, 1), "kg") : stat(T.rohrStatMass, dimDE(erg.buendel[0].w) + " \xD7 " + dimDE(erg.buendel[0].h), "cm"),
+              lose ? null : stat(T.rohrStatN, fmtDE(erg.buendel[0].n)),
+              lose ? null : stat(T.rohrStatKg, kgRund(erg.buendel[0].weight), "kg"))) : null,
+          erg.ok ? /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, padding: "12px 16px", borderRadius: R.l, background: hexA(C.accent, 0.1), border: `1px solid ${hexA(C.accent, 0.35)}` } },
+            /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.body, fontWeight: FW.bold, color: C.accText, lineHeight: 1.4 } }, lose ? T.rohrResultLose(erg.volle) : T.rohrResult(erg.volle, erg.proBuendel, erg.rest)),
+            /* @__PURE__ */ React.createElement("div", { style: { fontFamily: SANS, fontSize: FS.label, color: C.dim, marginTop: 4, lineHeight: 1.45 } }, T.rohrGesamt(kgRund(erg.kg))))
+            : /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, borderRadius: R.l, background: C.field, border: `1px solid ${hexA(C.warn, 0.4)}`, padding: 16, color: C.warnSoft, fontSize: FS.small, lineHeight: 1.45 } }, T.rohrFehler[erg.fehler] || T.rohrFehler.od),
+          /* @__PURE__ */ React.createElement("div", { style: { fontSize: FS.label, color: C.faint, marginTop: 16, lineHeight: 1.45 } }, T.rohrFoot)),
+        /* @__PURE__ */ React.createElement("div", { style: { padding: "16px 24px", borderTop: `1px solid ${C.hairline}`, background: C.chrome, display: "flex", justifyContent: "flex-end", gap: 8, position: "sticky", bottom: 0 } },
+          /* @__PURE__ */ React.createElement(Btn, { variant: "quiet", size: "l", onClick: onClose }, T.palCancel),
+          /* @__PURE__ */ React.createElement(Btn, { variant: erg.ok ? "primary" : "ghost", size: "l", disabled: !erg.ok, onClick: apply }, T.palApply))));
+  }
   function PalletDialog({ container, preset, onApply, onClose, T, init, vorwahl }) {
     const [palKey, setPalKey] = useState(init ? init.palKey : vorwahl || "EUR");
     const [pl, setPl] = useState(init ? init.pl : 120), [pw, setPw] = useState(init ? init.pw : 80);
