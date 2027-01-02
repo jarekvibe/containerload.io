@@ -16,8 +16,8 @@ const L = app.split("\n");
 const von = L.findIndex((l) => l.startsWith("  var STAHL_KGM"));
 const bis = L.findIndex((l, i) => i > von && l.startsWith("  var CARTON_DEFAULT"));
 assert.ok(von > 0 && bis > von, "Rechnung nicht gefunden");
-const { rohrBuendel, STAHL_KGM, ROHR_DEFAULT } = new Function(
-  `var num=(v,d=0)=>Number.isFinite(+v)&&v!==""?+v:d;\n${L.slice(von, bis).join("\n")}\nreturn { rohrBuendel, STAHL_KGM, ROHR_DEFAULT };`
+const { rohrBuendel, STAHL_KGM, ROHR_DEFAULT, ROHR_WAND_M, rohrWandUeblich } = new Function(
+  `var num=(v,d=0)=>Number.isFinite(+v)&&v!==""?+v:d;\n${L.slice(von, bis).join("\n")}\nreturn { rohrBuendel, STAHL_KGM, ROHR_DEFAULT, ROHR_WAND_M, rohrWandUeblich };`
 )();
 const { packCargo, PRESETS } = await import("../../netlify/functions/lib/rechenkern.mjs");
 
@@ -37,14 +37,44 @@ test("die Stahl-Formel: kg/m = (D - s) * s * pi * 7,85 / 1000", () => {
 });
 
 test("Komma und Punkt zaehlen gleich -- \"60,3\" ist kein Null-Rohr", () => {
-  const a = rohrBuendel(E({ od: "60,3", wt: "2,9", len: "5,8" }));
-  const b = rohrBuendel(E({ od: "60.3", wt: "2.9", len: "5.8" }));
+  const a = rohrBuendel(E({ od: "60,3", wt: "2,9", len: "5,8", kgGes: "1.5" }));
+  const b = rohrBuendel(E({ od: "60.3", wt: "2.9", len: "5.8", kgGes: "1,5" }));
   assert.ok(a.ok, a.fehler);
   assert.deepStrictEqual(a.buendel, b.buendel);
   assert.strictEqual(a.L, 580);
   assert.ok(app.includes("for (const [k, v] of Object.entries(ROHR_DEFAULT)) vor[k] = typeof v === \"number\" ? dimDE(v) : v;"),
     "die Voreinstellung steht nicht im Zahlenformat der Oberflaeche");
   assert.ok(app.includes("const od = dimDE(rohrZahl(e.od)), len = dimDE(rohrZahl(e.len));"), "der Name liest das Komma nicht");
+});
+
+test("ohne Gewicht schaetzt der Dialog -- uebliche Wandstaerke nach EN 10255, mittlere Reihe", () => {
+  // Nachgeschlagen (siehe Kommentar in app.html), hier Zahl fuer Zahl festgehalten.
+  assert.deepStrictEqual(ROHR_WAND_M, [[21.3, 2.6], [26.9, 2.6], [33.7, 3.2], [42.4, 3.2], [48.3, 3.2], [60.3, 3.6], [76.1, 3.6], [88.9, 4.0], [114.3, 4.5], [139.7, 5.0], [165.1, 5.0]]);
+  for (const [od, wand] of ROHR_WAND_M) assert.ok(Math.abs(rohrWandUeblich(od) - wand) < 1e-9, `${od} mm: ${rohrWandUeblich(od)} statt ${wand}`);
+  // Dazwischen linear, ausserhalb kein Richtwert.
+  assert.ok(Math.abs(rohrWandUeblich(54.3) - 3.4) < 1e-9, "zwischen 48,3 (3,2) und 60,3 (3,6)");
+  assert.strictEqual(rohrWandUeblich(12), 0);
+  assert.strictEqual(rohrWandUeblich(219.1), 0, "die Norm endet bei DN150");
+  // 60,3 mm ohne Angabe: 3,6 mm Wand, rund 5,03 kg/m -- so steht es im Datenblatt (TPMC).
+  const r = rohrBuendel(E({}));
+  assert.strictEqual(r.gewichtQuelle, "schaetzung");
+  assert.ok(Math.abs(r.wandUeblich - 3.6) < 1e-9);
+  assert.ok(Math.abs(r.kgm - 5.03) < 0.01, `${r.kgm} kg/m`);
+  assert.ok(r.ok, "ohne Gewichtsangabe wird trotzdem gerechnet");
+});
+
+test("Rangfolge des Gewichts: alle Rohre > kg/m > Wandstaerke > Schaetzung", () => {
+  const ges = rohrBuendel(E({ kgGes: "12000", kgm: "9", wt: "5", qty: "500" }));
+  assert.strictEqual(ges.gewichtQuelle, "gesamt");
+  assert.ok(Math.abs(ges.kgRohr - 24) < 1e-9, "12.000 kg auf 500 Rohre = 24 kg je Rohr");
+  assert.ok(Math.abs(ges.kg - 12000) < 1e-6);
+  // Tausenderzeichen im Gesamtgewicht: "12.000" ist zwoelftausend, nicht zwoelf.
+  for (const v of ["12000", "12.000", "12,000", "12 000"]) assert.ok(Math.abs(rohrBuendel(E({ kgGes: v, qty: "500" })).kg - 12000) < 1e-6, v);
+  assert.ok(Math.abs(rohrBuendel(E({ kgGes: "12,5", qty: "1" })).kg - 12.5) < 1e-9, "12,5 bleibt zwoelfeinhalb");
+  assert.strictEqual(rohrBuendel(E({ kgm: "9", wt: "5" })).gewichtQuelle, "kgm");
+  assert.strictEqual(rohrBuendel(E({ wt: "5" })).gewichtQuelle, "wand");
+  assert.strictEqual(rohrBuendel(E({})).gewichtQuelle, "schaetzung");
+  assert.ok(app.includes('erg.gewichtQuelle === "schaetzung" ? " \\xB7 " + T.rohrGeschaetzt : ""'), "die Summe sagt nicht, dass das Gewicht geschaetzt ist");
 });
 
 test("die Voreinstellung: 500 Rohre, 7 x 7 versetzt -- 46 je Buendel, 10 volle und ein Restbuendel", () => {
@@ -119,11 +149,12 @@ test("fehlende Angaben werden genannt, nicht stillschweigend geraten", () => {
   assert.strictEqual(rohrBuendel(E({ len: "0" })).fehler, "len");
   assert.strictEqual(rohrBuendel(E({ qty: "" })).fehler, "qty");
   assert.strictEqual(rohrBuendel(E({ reihe: "" })).fehler, "buendel");
-  assert.strictEqual(rohrBuendel(E({ wt: "", kgm: "" })).fehler, "gewicht", "ohne Gewicht wird kein Buendel gebaut");
-  assert.strictEqual(rohrBuendel(E({ wt: "40", kgm: "" })).fehler, "gewicht", "eine Wand dicker als der halbe Durchmesser ist kein Rohr");
+  assert.strictEqual(rohrBuendel(E({ od: "250", wt: "", kgm: "" })).fehler, "gewicht", "ohne Gewicht und ohne Richtwert wird kein Buendel gebaut");
+  assert.ok(rohrBuendel(E({ od: "250", kgGes: "30000" })).ok, "mit dem Gewicht aller Rohre geht auch ein grosses Rohr");
+  assert.strictEqual(rohrBuendel(E({ wt: "40", kgm: "" })).fehler, "wand", "eine Wand dicker als der halbe Durchmesser ist kein Rohr");
   assert.strictEqual(rohrBuendel(E({ mode: "lose", reihe: "" })).ok, true, "lose braucht keine Buendelform");
   // Jeder Fehler hat einen Text -- im Deutschen und im Englischen.
-  for (const code of ["od", "len", "qty", "buendel", "gewicht"]) {
+  for (const code of ["od", "len", "qty", "buendel", "gewicht", "wand"]) {
     assert.strictEqual((app.match(new RegExp(`rohrFehler: \\{[^}]*\\b${code}: "`, "g")) || []).length, 2, `Text fuer ${code} fehlt`);
   }
 });
