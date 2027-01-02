@@ -25,11 +25,13 @@ const lies = (f) => fs.readFileSync(path.join(dir, "..", f), "utf8");
 const SEITEN = ["impressum.html", "datenschutz.html", "share.html", "en/imprint.html", "en/privacy.html"];
 const app = lies("app.html");
 
-// Grundton und Akzent kommen aus dem Rechner.
-const GRUND = (app.match(/bg:\s*"(#[0-9a-fA-F]{6})"/) || [])[1] || "#0E1116";
-const AKZENT = (app.match(/accent:\s*"(#[0-9a-fA-F]{6})"/) || [])[1] || "#2E8FFF";
+// Seit dem Look „Schwarz" (31.12.26) traegt der Rechner eigene Farben. Startseite, Wissens- und
+// Randseiten und die Vorschaubilder bleiben bei den Markenwerten; deren Quelle ist wissen.css.
+const marke = lies("ratgeber/wissen.css");
+const GRUND = (marke.match(/--bg:(#[0-9a-fA-F]{6})/) || [])[1] || "#0E1116";
+const AKZENT = (marke.match(/--accent:(#[0-9a-fA-F]{6})/) || [])[1] || "#2E8FFF";
 
-test("die Werte des Rechners werden ueberhaupt gefunden", () => {
+test("die Markenwerte werden ueberhaupt gefunden", () => {
   assert.match(GRUND, /^#[0-9a-fA-F]{6}$/);
   assert.match(AKZENT, /^#[0-9a-fA-F]{6}$/);
 });
@@ -71,11 +73,14 @@ test("theme-color ist ueberall derselbe Ton — auch im Manifest", () => {
   const manifest = JSON.parse(lies("site.webmanifest"));
   assert.strictEqual(manifest.theme_color.toLowerCase(), GRUND.toLowerCase(), "site.webmanifest theme_color");
   assert.strictEqual(manifest.background_color.toLowerCase(), GRUND.toLowerCase(), "site.webmanifest background_color");
-  for (const f of SEITEN.concat(["index.html", "app.html"])) {
+  for (const f of SEITEN.concat(["index.html"])) {
     const m = lies(f).match(/name="theme-color"\s+content="(#[0-9a-fA-F]{6})"/);
     assert.ok(m, `${f}: kein theme-color`);
     assert.strictEqual(m[1].toLowerCase(), GRUND.toLowerCase(), `${f}: theme-color ${m[1]}`);
   }
+  // Der Rechner faerbt die Adressleiste in seinem eigenen Grundton.
+  const appBg = app.match(/\bbg: "(#[0-9a-fA-F]{6})"/)[1];
+  assert.ok(app.includes(`<meta name="theme-color" content="${appBg}" />`), "app.html: theme-color ist nicht C_DUNKEL.bg");
 });
 
 test("die Radien stammen aus der Reihe 8 / 12 / 16 / 999", () => {

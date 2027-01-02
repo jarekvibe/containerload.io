@@ -305,7 +305,7 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   // Automatische Vergabe nach Position: nur die ersten acht. Weiss und Schwarz werden
   // NIE von selbst vergeben. Grund: Die Packstuecke in der 3D-Ansicht haben keine
   // Kantenlinien (die hat nur die Containerhuelle), und ihr Material reflektiert bei
-  // Schwarz praktisch nichts. Vor dem Hintergrund (C.bg = #0E1116) waere die 10. Position
+  // Schwarz praktisch nichts. Vor dem Hintergrund (C.bg = #000000) waere die 10. Position
   // damit fast unsichtbar — ohne dass jemand das ausgewaehlt haette. Selbst gewaehlt ist
   // Schwarz in Ordnung, zugeteilt nicht.
   var TYPE_COLORS_AUTO = TYPE_COLORS.slice(0, 8);
@@ -324,7 +324,7 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   var NUMS = { s: 15, m: 20, l: 26 };
   // Radien: ZWEI Stufen statt vier. 8 fuer alles, was man anfasst (Knopf, Feld,
   // Pille), 16 fuer Flaechen, auf denen etwas steht (Karte, Dialog).
-  var R = { s: 8, l: 16 };
+  var R = { s: 6, l: 10 };
   // Abstaende: 4 / 8 / 12 / 16 / 24 / 32. Nichts dazwischen.
   var SP = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
   // Symbole: eine Linienstaerke, zwei Groessen, nichts unter 16.
@@ -338,98 +338,88 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   // BEIDE Saetze tragen DIESELBEN Schluessel; test/design-system.test.mjs prueft das und
   // rechnet die Lesbarkeit (4,5:1) fuer jeden Satz nach.
   var C_DUNKEL = {
-    text: "#E9F0F7",
-    dim: "#9DB0C2",
-    // faint war #5C7085 (3,19–3,93:1, unter WCAG AA) und dann #7689A0 — dessen „4,5 ueberall"
-    // hielt beim Nachrechnen auf raised/field nicht (4,31:1). #7E91A8 haelt die Grenze
-    // wirklich auf ALLEN Flaechenstufen (4,79:1 im schlechtesten Fall) und bleibt deutlich
-    // hinter dim zurueck. Die Kontrast-Wache in test/design-system.test.mjs rechnet das nach.
-    faint: "#7E91A8",
+    text: "#F5F5F5",
+    dim: "#A6A6A6",
+    // Alle Texttoene halten 4,5:1 auf jeder Flaechenstufe (Wache: test/design-system.test.mjs).
+    faint: "#8A8A8A",
     // soft/info/accText/warnSoft sind KEINE neuen Toene, sondern die eingesammelten Streuner:
     // vor Phase 1 lagen #d4dce5, #9ecbff, #DBE8FF/#BCD9FF/#cfe6ff/#bdfaf0 und #ffd9a8/#ffd9a0
     // als Literale im Markup — fast gleiche Pastelltoene, die nur auseinanderlaufen konnten.
-    soft: "#d4dce5",
-    info: "#9ecbff",
-    accText: "#DBE8FF",
+    soft: "#D6D6D6",
+    info: "#F5F5F5",
+    accText: "#FFFFFF",
     warnSoft: "#ffd9a8",
-    accent: "#2E8FFF",
-    // teal behaelt seinen Namen (37 Fundstellen), traegt aber denselben Akzent wie oben.
-    // Ein Produkt, ein Markenton — genau wie auf der Landingpage. Farbverlaeufe von
-    // accent nach teal werden dadurch automatisch zu einer glatten Flaeche.
-    // Achtung: TYPE_COLORS bleibt bunt — das sind Kennfarben je Packstueckart und tragen
-    // Information, keine Dekoration.
-    teal: "#2E8FFF",
-    good: "#2FD8A0",
+    accent: "#FFFFFF",
+    // Look „Schwarz" (Jareks Wahl, 31.12.26): die Aktionsfarbe ist Weiss, im Hellen Schwarz.
+    // Bunt ist nur, was etwas bedeutet: Ladung (TYPE_COLORS), Status, Stevie, die Marke.
+    // teal behaelt seinen Namen, traegt aber immer denselben Akzent.
+    teal: "#FFFFFF",
+    good: "#3DDC97",
     warn: "#F5A524",
     bad: "#FF5D52",
-    field: "#1C2531",
-    fieldBorder: "#232C38",
-    // Redesign-Tokens (Design-System „Der Rechner, der aussieht wie 2026"):
-    // Sechs Flaechenstufen, mehr gibt es nicht. Der Grundton ist derselbe wie auf der
-    // Landingpage (PR #57) – sie bindet den Rechner per iframe ein, und eine Naht zwischen
-    // zwei fast gleichen Schwarztoenen sieht man sofort.
-    bg: "#0E1116",
-    chrome: "#121821",
-    surface: "#161D27",
-    raised: "#1C2531",
-    line: "#232C38",
-    lineHi: "#2E3A49",
+    field: "#0C0C0C",
+    fieldBorder: "#2A2A2A",
+    // Echtes Schwarz ohne Blaustich. Spalten, Kopf und Buehne liegen auf EINEM Grund und
+    // werden durch Haarlinien getrennt; nur raised/field heben sich ab.
+    bg: "#000000",
+    chrome: "#000000",
+    surface: "#000000",
+    raised: "#111111",
+    line: "#1F1F1F",
+    lineHi: "#333333",
     // hairline ist die leise Trennlinie (Kopf-/Fusszeile, Spaltenraender): im Dunkeln bewusst
     // der raised-Ton (so stand es als Literal im Markup), im Hellen die normale line.
-    hairline: "#1C2531",
-    onAcc: "#04121A",
+    hairline: "#1F1F1F",
+    onAcc: "#000000",
     // onWarn ist der warme Grund der Tuer-Warnung als Textfarbe auf warn-Flaechen;
     // warnGlas derselbe Ton als Banner-Grund. Im Hellen trennen sich beide.
     onWarn: "#1a0f08",
     warnGlas: "#1a0f08",
-    hint: "#2E8FFF",
+    hint: "#FFFFFF",
     // Frueher halbdurchsichtig plus Weichzeichner. Jetzt deckend: Tiefe entsteht ueber
     // Flaechenstufe und Kante, nicht ueber Unschaerfe — spart nebenbei Rechenzeit.
-    glass: "#161D27",
-    // Der Karten-Schatten (Phase 2, Entwurf B2): im Dunkeln schwarz und knapp, im Hellen
-    // der weiche Grauton des Mocks. KEIN Hex — die Farbsatz-Wachen lesen ihn bewusst nicht.
-    schatten: "0 1px 2px rgba(0,0,0,.3), 0 14px 36px -20px rgba(0,0,0,.7)",
+    glass: "#000000",
+    // Flaechen werfen keinen Schatten, sie sind durch Linien getrennt. Dialoge schon (schattenTief).
+    schatten: "0 0 0 0 transparent",
     // Dialoge und Popover (Phase 3): im Hellen deutlich weicher — ein 85%-Schwarz unter
     // einer weissen Karte sieht aus wie ein Loch. Der Schleier (scrim) ebenso.
     schattenTief: "0 30px 80px -20px rgba(0,0,0,0.85)",
-    scrim: "rgba(4,8,14,0.74)",
-    grad: "linear-gradient(135deg,#2E8FFF,#2E8FFF)"
+    scrim: "rgba(0,0,0,0.8)",
+    grad: "linear-gradient(135deg,#FFFFFF,#FFFFFF)"
   };
-  // Der helle Satz (Entwurf B2, „Helle Werkbank" — Jareks Wahl). Zwei bewusste Abweichungen
-  // von der Marke, beide der Lesbarkeit geschuldet (WCAG 4,5:1 auf hellem Grund):
-  // accent ist eine Stufe tiefer (#1273E6 statt #2E8FFF — #2E8FFF kommt auf Weiss nur auf
-  // 3,2:1), und die Statusfarben good/warn/bad sind die dunklen Geschwister derselben Toene.
+  // Der helle Satz: dieselbe Idee umgekehrt, Weiss mit schwarzer Aktionsfarbe. good/warn/bad
+  // sind die dunklen Geschwister der Statusfarben, damit sie 4,5:1 halten.
   var C_HELL = {
-    text: "#1C2733",
-    dim: "#46566A",
-    faint: "#5B6B7E",
-    soft: "#33404F",
-    info: "#0F62D6",
-    accText: "#0B4FA8",
+    text: "#0A0A0A",
+    dim: "#4A4A4A",
+    faint: "#666666",
+    soft: "#262626",
+    info: "#0A0A0A",
+    accText: "#0A0A0A",
     warnSoft: "#7A4A00",
-    accent: "#1273E6",
-    teal: "#1273E6",
+    accent: "#0A0A0A",
+    teal: "#0A0A0A",
     good: "#177A4C",
     warn: "#A94E08",
     bad: "#C9271B",
-    field: "#F6F8FB",
-    fieldBorder: "#D7DEE9",
-    bg: "#EEF1F6",
+    field: "#F5F5F5",
+    fieldBorder: "#DDDDDD",
+    bg: "#FFFFFF",
     chrome: "#FFFFFF",
     surface: "#FFFFFF",
-    raised: "#F6F8FB",
-    line: "#E3E8F0",
-    lineHi: "#C6D0DD",
-    hairline: "#E3E8F0",
+    raised: "#F5F5F5",
+    line: "#E6E6E6",
+    lineHi: "#CCCCCC",
+    hairline: "#E6E6E6",
     onAcc: "#FFFFFF",
     onWarn: "#FFFFFF",
     warnGlas: "#FFF4DD",
-    hint: "#1273E6",
+    hint: "#0A0A0A",
     glass: "#FFFFFF",
-    schatten: "0 1px 2px rgba(16,24,40,.05), 0 10px 30px -18px rgba(16,24,40,.18)",
+    schatten: "0 0 0 0 transparent",
     schattenTief: "0 30px 80px -30px rgba(16,24,40,0.32)",
-    scrim: "rgba(16,24,40,0.45)",
-    grad: "linear-gradient(135deg,#1273E6,#1273E6)"
+    scrim: "rgba(0,0,0,0.45)",
+    grad: "linear-gradient(135deg,#0A0A0A,#0A0A0A)"
   };
   // C ist die lebende Kopie des aktiven Satzes. Das Umschalten passiert in App():
   // Object.assign(C, ...) VOR dem Rendern, danach liest jedes style={} den neuen Wert.
@@ -454,30 +444,33 @@ const React = { createElement: () => null }, THREE = {}, window = {}, document =
   // Zahlen fuer Three.js-Materialien, Strings fuer DOM/Canvas. Gewechselt wird wie bei C
   // in App() per Object.assign; der Bau-Effekt der Szene haengt am Thema und baut neu.
   var B_DUNKEL = {
-    grad: "radial-gradient(120% 80% at 50% 0%, #101a2b 0%, #121821 55%, #0E1116 100%)",
-    vignette: "radial-gradient(75% 70% at 50% 45%, transparent 55%, rgba(4,7,11,0.55) 100%)",
-    nebel: 0x070a0f,
-    himmelOben: 0xbfd3ff, himmelUnten: 0x0a0f14,
-    stahl: 0x33425a, rahmen: 0x4a5d7e, boden: 0x202a3a, kanteOben: 0x6f93c4,
-    gitterHaupt: 0x2c3c50, gitterNeben: 0x161f2b,
-    deck: 0x222a36, deckFuss: 0x2a3340,
-    wellGrund: "rgb(70,78,92)", wellDunkel: "rgba(20,26,36,0.55)", wellHell: "rgba(150,160,178,0.22)",
-    schattenOp: 0.34
+    grad: "#000000",
+    vignette: "none",
+    nebel: 0x000000,
+    himmelOben: 0xffffff, himmelUnten: 0x3a3a3a,
+    stahl: 0x3a3a3a, rahmen: 0x9a9a9a, boden: 0x1c1c1c, kanteOben: 0xd0d0d0,
+    gitterHaupt: 0x2a2a2a, gitterNeben: 0x262626,
+    deck: 0x2a2a2a, deckFuss: 0x3a3a3a,
+    // Zugmaschine: heller als der Grund, sonst verschwindet sie im Schwarz.
+    kabine: 0x8c8c8c, reifen: 0x343434, felge: 0xa0a0a0,
+    wellGrund: "rgb(78,78,78)", wellDunkel: "rgba(20,20,20,0.55)", wellHell: "rgba(170,170,170,0.22)",
+    schattenOp: 0.5
   };
   var B_HELL = {
-    grad: "radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, #F2F5FA 55%, #E6EBF2 100%)",
-    vignette: "radial-gradient(75% 70% at 50% 45%, transparent 55%, rgba(16,24,40,0.10) 100%)",
-    nebel: 0xe6ebf2,
-    himmelOben: 0xffffff, himmelUnten: 0xc9d4e2,
-    stahl: 0x8da2bd, rahmen: 0x6b82a3, boden: 0xd7dfe9, kanteOben: 0x5c7ba3,
-    gitterHaupt: 0xc3cfdd, gitterNeben: 0xe4eaf1,
-    deck: 0xcfd8e4, deckFuss: 0xb9c5d4,
-    wellGrund: "rgb(186,196,210)", wellDunkel: "rgba(90,106,128,0.30)", wellHell: "rgba(255,255,255,0.45)",
-    schattenOp: 0.18
+    grad: "#FFFFFF",
+    vignette: "none",
+    nebel: 0xffffff,
+    himmelOben: 0xffffff, himmelUnten: 0xbdbdbd,
+    stahl: 0xa0a0a0, rahmen: 0x3a3a3a, boden: 0xe6e6e6, kanteOben: 0x222222,
+    gitterHaupt: 0xdddddd, gitterNeben: 0xe2e2e2,
+    deck: 0xd4d4d4, deckFuss: 0xbababa,
+    kabine: 0x8a8a8a, reifen: 0x1a1a1a, felge: 0x8a8a8a,
+    wellGrund: "rgb(196,196,196)", wellDunkel: "rgba(100,100,100,0.30)", wellHell: "rgba(255,255,255,0.45)",
+    schattenOp: 0.14
   };
   var B = Object.assign({}, B_DUNKEL);
-  var SANS = "'Archivo', ui-sans-serif, system-ui, -apple-system, sans-serif";
-  var MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', monospace";
+  var SANS = "'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif";
+  var MONO = "'Geist Mono', ui-monospace, 'SF Mono', monospace";
   // Bild direkt in die Zwischenablage kopieren (statt nur als Datei-Download) – erlaubt Einfuegen
   // per Strg+V mitten in ein Mail-Compose-Fenster, wie bei einem echten Screenshot.
   var CLIPBOARD_IMAGE_SUPPORTED = typeof navigator !== "undefined" && !!(navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === "function");
