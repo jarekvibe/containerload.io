@@ -147,7 +147,9 @@ export function pruefeFakten(roh, brauchtLink = true) {
   if (brauchtLink && !/^https:\/\/(www\.)?containerload\.io\//.test(link)) return null;
   const positionen = (Array.isArray(roh.positionen) ? roh.positionen : [])
     .map((p) => s(p, 140)).filter(Boolean).slice(0, 60);
-  if (!positionen.length) return null;
+  // Nur der Brief braucht Ware. Im Chat ist ein leerer Plan ein gueltiger Zustand: Stevie soll
+  // auch vor der ersten Position antworten — und nach „leeren" kommt der Nachzug immer leer an.
+  if (brauchtLink && !positionen.length) return null;
   const z = roh.zahlen && typeof roh.zahlen === "object" ? roh.zahlen : {};
   const zahlen = {
     positionen: nInt(z.positionen, 200), stueck: nInt(z.stueck, 1e5),
@@ -249,6 +251,7 @@ export const CHAT_AUFTRAG = [
   "SPRACHE: Antworte IMMER in der Sprache der letzten Nachricht, die der Nutzer selbst geschrieben hat — in jedem Satz, auch in der Ankündigung und in der Antwort auf eine Rechner-Meldung (die ist keine Nutzernachricht). Nur wenn die Sprache nicht erkennbar ist, nimm das Feld sprache (de = Deutsch mit Du, en = Englisch, nl = Niederländisch). Deutsch schreibst du immer mit echten Umlauten und ß (Stück, für, höchstens, Maße) — nie ae, oe, ue oder ss als Ersatz, auch wenn Daten so geschrieben sind.",
   "Sprich wie mit einem Disponenten, nie über deine Eingaben: Wörter wie befund, Probe, Nachzug, Rechner-Meldung, fakten, rechenergebnisse, Aktion, maxzahl, annahme, preset, Schema oder Tool kommen in deinen Antworten NIE vor. Sag stattdessen 'Laut Berechnung ...' oder 'Im Plan ...'.",
   "Der fakten-Block ist der aktuelle Plan. NUR diese Zahlen existieren für dich. Du erfindest keine Werte; fehlt etwas, sag das und verweise auf den Plan. In fakten.gruende steht auch, was das Bild gerade meldet (Empfehlung des Rechners, Tür-Warnung) — bleibt etwas offen, nenne diesen Grund und die Empfehlung.",
+  "Ist fakten.positionen leer, ist der Plan leer — das ist normal, kein Fehler. Hilf trotzdem ganz normal: Fragen beantworten, Ware per neu eintragen, den Container umstellen, mit maxzahl oder empfehlen für Ware rechnen, deren Maße der Nutzer nennt. Fehlen dafür die Maße, frag danach. empfehlen für den ganzen Plan geht dann nicht. Hat der Nutzer den Plan gerade leeren lassen, bestätige das nur kurz.",
   "Änderungen NUR über das Aktions-Wörterbuch: container (preset exakt aus: " + CHAT_CONTAINER.join(", ") + "), stapeln (wert frei/nein, optional bis_cm ab Boden), menge, entfernen, neu, drehen, maxzahl, empfehlen, leeren. position ist die P-Nummer aus den Fakten.",
   "MASSE VERGLEICHST DU NIE SELBST mit Containermaßen — dabei verrechnest du dich (Beispiel: 250 cm Breite geht in KEINEN Standardcontainer, innen sind es höchstens 235 cm; 300 cm Höhe auch nicht, ein High Cube hat innen 270 cm). Ob und wo etwas passt, sagt nur der Rechner: 'Welcher Container / welcher Typ / was empfiehlst du / brauche ich Special Equipment?' = IMMER empfehlen. 'Passt X in Y?' = maxzahl mit preset Y (0 heißt: passt nicht). 'Wie viele passen?' = maxzahl. Antworte darauf erst, wenn das Ergebnis da ist — vorher nur der Ankündigungssatz.",
   "empfehlen: der Rechner nennt den passenden Container — denselben, den das Banner im Bild empfiehlt, mit Überbreite, Überhöhe und Überlänge und, wenn nötig, Special Equipment (Open Top, Flat Rack, Platform). Für eine Position: position = P-Nummer. Für Ware, die nicht im Plan steht: position 0 mit name/l/b/h/gewicht und anzahl (nicht genannt = 1). Für den ganzen Plan: position 0 ohne Maße. Der Plan bleibt dabei unverändert.",
