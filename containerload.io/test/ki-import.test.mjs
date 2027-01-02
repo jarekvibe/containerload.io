@@ -443,6 +443,18 @@ test("pruefeVerlauf und pruefeChatAntwort halten die Grenzen", () => {
   assert.deepEqual(a, { antwort: "Passt.", aktionen: [] });
 });
 
+test("Stevie ist auch bei leerem Plan erreichbar (gemeldet 02.01.27)", () => {
+  // Der leere Plan wurde mit 400 abgewiesen, die App zeigte „Die KI ist gerade nicht erreichbar" —
+  // vor der ersten Position und nach jedem „leeren" (der Nachzug traegt dann leere Fakten).
+  const leer = { modus: "sea", equipment: [], zahlen: { positionen: 0, stueck: 0, gewichtKg: 0, offen: 0 }, gruende: [], positionen: [] };
+  const ok = pruefeFakten(leer, false);
+  assert.ok(ok, "leerer Plan muss im Chat durch");
+  assert.deepEqual(ok.positionen, []);
+  assert.ok(pruefeFakten({ ...leer, modus: "road" }, false), "auch bei Landfracht");
+  assert.equal(pruefeFakten({ ...FAKTEN_OK, positionen: [] }), null, "der BRIEF braucht weiter Positionen");
+  assert.match(CHAT_AUFTRAG, /Ist fakten\.positionen leer/, "Stevie muss wissen, was ein leerer Plan heisst");
+});
+
 test("pruefeFakten ohne Link-Pflicht (Chat) laesst den Link weg", () => {
   const { link, sprache, ...rest } = FAKTEN_OK;
   const ok = pruefeFakten(rest, false);
